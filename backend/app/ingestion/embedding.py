@@ -36,6 +36,7 @@ class EmbeddingClient:
                     model=self._model, input=list(batch)
                 )
             except OpenAIError as exc:
+                logger.error("embedding_failed", error=str(exc))
                 raise ExternalServiceError("Embedding request failed.") from exc
             for item in sorted(response.data, key=lambda d: d.index):
                 got = len(item.embedding)

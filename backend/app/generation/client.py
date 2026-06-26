@@ -8,6 +8,9 @@ from anthropic import APIError, AsyncAnthropic
 
 from app.core.config import Settings
 from app.core.exceptions import ExternalServiceError
+from app.core.logging import get_logger
+
+logger = get_logger(__name__)
 
 
 class GenerationClient:
@@ -36,6 +39,8 @@ class GenerationClient:
                 async for delta in stream.text_stream:
                     yield delta
         except APIError as exc:
+            # Log the provider's real error for the audit trail; keep the client message generic.
+            logger.error("generation_failed", error=str(exc))
             raise ExternalServiceError("Answer generation failed.") from exc
 
 
