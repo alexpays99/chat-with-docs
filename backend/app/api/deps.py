@@ -11,6 +11,7 @@ from app.core.config import Settings, get_settings
 from app.db.session import get_session
 from app.ingestion.embedding import EmbeddingClient
 from app.ingestion.service import IngestionService
+from app.retrieval.service import RetrievalService
 
 SessionDep = Annotated[AsyncSession, Depends(get_session)]
 SettingsDep = Annotated[Settings, Depends(get_settings)]
@@ -34,3 +35,14 @@ def get_ingestion_service(
 
 
 IngestionServiceDep = Annotated[IngestionService, Depends(get_ingestion_service)]
+
+
+def get_retrieval_service(
+    session: SessionDep,
+    embedding_client: EmbeddingClientDep,
+    settings: SettingsDep,
+) -> RetrievalService:
+    return RetrievalService(session, embedding_client, settings)
+
+
+RetrievalServiceDep = Annotated[RetrievalService, Depends(get_retrieval_service)]

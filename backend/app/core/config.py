@@ -56,6 +56,11 @@ class Settings(BaseSettings):
     embedding_batch_size: int = 128
     max_upload_bytes: int = 10 * 1024 * 1024  # 10 MiB
 
+    # ── Retrieval ──
+    retrieval_top_k: int = 20  # candidates per retriever before fusion
+    rrf_k: int = 60  # Reciprocal Rank Fusion constant
+    context_max_tokens: int = 2000  # token budget for the assembled context
+
     # ── External provider client tuning ──
     openai_timeout_seconds: float = 30.0
     openai_max_retries: int = 3

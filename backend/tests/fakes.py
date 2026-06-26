@@ -46,3 +46,19 @@ class FakeOpenAIClient:
     def __init__(self, dim: int = EMBEDDING_DIM, reverse: bool = False) -> None:
         self.calls: list[list[str]] = []
         self.embeddings = _FakeEmbeddings(dim, self.calls, reverse)
+
+
+class StubEmbeddingClient:
+    """Returns a fixed query embedding; used to drive vector retrieval deterministically."""
+
+    def __init__(self, vector: list[float]) -> None:
+        self._vector = vector
+
+    async def embed_texts(self, texts: list[str]) -> list[list[float]]:
+        return [self._vector for _ in texts]
+
+
+def unit_vector(index: int, dim: int = EMBEDDING_DIM) -> list[float]:
+    vector = [0.0] * dim
+    vector[index] = 1.0
+    return vector

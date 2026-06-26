@@ -5,7 +5,7 @@ from __future__ import annotations
 import uuid
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class DocumentResponse(BaseModel):
@@ -18,3 +18,26 @@ class DocumentResponse(BaseModel):
     status: str
     chunk_count: int
     created_at: datetime
+
+
+class SourceRef(BaseModel):
+    filename: str
+    page: int | None
+    section: str | None
+
+
+class PassageOut(BaseModel):
+    citation: int
+    score: float
+    content: str
+    source: SourceRef
+    chunk_id: uuid.UUID
+
+
+class SearchRequest(BaseModel):
+    query: str = Field(min_length=1)
+
+
+class SearchResponse(BaseModel):
+    query: str
+    passages: list[PassageOut]

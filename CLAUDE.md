@@ -205,8 +205,11 @@ curl localhost:8000/health      # -> {"status": "...", "database": "...", "pgvec
 - [x] **M1 — Ingestion:** `POST /documents` upload, PDF/TXT/MD loaders, structure-aware token
   chunking (configurable size/overlap, page/section metadata), batched embeddings (retry/timeout),
   persistence with HNSW + FTS GIN indexes, `GET /documents`. 20 backend unit tests; ruff/mypy
-  clean. Error precedence: size→type→empty→config. ← **awaiting review**
-- [ ] M2 — Retrieval (vector + FTS + RRF fusion, token-budget context assembler, tests)
+  clean. Error precedence: size→type→empty→config. Verified live.
+- [x] **M2 — Retrieval:** vector (pgvector cosine) + keyword (Postgres FTS) search, **RRF fusion**
+  in Python, token-budget context assembler with citation metadata, `POST /search` (debug/demo).
+  Degrades to keyword-only without an API key. Unit tests (fusion, assembler) + Postgres
+  integration tests (vector/keyword/hybrid) — all verified live. ← **awaiting review**
 - [ ] M3 — Generation (versioned prompts, streaming Claude, strict grounding, citation validation, `/chat/stream`)
 - [ ] M4 — Frontend (upload UI, streaming chat, clickable inline citations, full states, trust touches)
 - [ ] M5 — Evals + observability (cost-per-query) + GitHub Actions CI + polish
