@@ -41,3 +41,7 @@ class SearchRequest(BaseModel):
 class SearchResponse(BaseModel):
     query: str
     passages: list[PassageOut]
+
+
+class ChatRequest(BaseModel):
+    query: str = Field(min_length=1)

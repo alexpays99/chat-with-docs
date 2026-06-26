@@ -209,8 +209,12 @@ curl localhost:8000/health      # -> {"status": "...", "database": "...", "pgvec
 - [x] **M2 — Retrieval:** vector (pgvector cosine) + keyword (Postgres FTS) search, **RRF fusion**
   in Python, token-budget context assembler with citation metadata, `POST /search` (debug/demo).
   Degrades to keyword-only without an API key. Unit tests (fusion, assembler) + Postgres
-  integration tests (vector/keyword/hybrid) — all verified live. ← **awaiting review**
-- [ ] M3 — Generation (versioned prompts, streaming Claude, strict grounding, citation validation, `/chat/stream`)
+  integration tests (vector/keyword/hybrid) — all verified live.
+- [x] **M3 — Generation:** versioned prompt registry (`grounded_answer.v1`), streaming Claude
+  (`claude-sonnet-4-6`, async SDK) with strict grounding + exact "I don't know" abstention,
+  post-generation citation validation (flags hallucinated `[n]`), `POST /chat/stream` (SSE:
+  sources → tokens → done). Empty-corpus short-circuits without an LLM call. 16 new unit tests.
+  ← **awaiting review** (live streaming needs `ANTHROPIC_API_KEY`)
 - [ ] M4 — Frontend (upload UI, streaming chat, clickable inline citations, full states, trust touches)
 - [ ] M5 — Evals + observability (cost-per-query) + GitHub Actions CI + polish
 - [ ] M6 — README scaffold (facts only) + architecture mermaid + screenshots folder

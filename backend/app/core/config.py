@@ -61,9 +61,15 @@ class Settings(BaseSettings):
     rrf_k: int = 60  # Reciprocal Rank Fusion constant
     context_max_tokens: int = 2000  # token budget for the assembled context
 
+    # ── Generation ──
+    llm_max_tokens: int = 1024
+    llm_temperature: float = 0.0  # deterministic, grounded answers
+
     # ── External provider client tuning ──
     openai_timeout_seconds: float = 30.0
     openai_max_retries: int = 3
+    anthropic_timeout_seconds: float = 60.0
+    anthropic_max_retries: int = 3
 
     @field_validator("openai_api_key", "anthropic_api_key", mode="before")
     @classmethod

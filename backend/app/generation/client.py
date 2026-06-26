@@ -1,0 +1,53 @@
+"""Streaming Claude client (Anthropic async SDK)."""
+
+from __future__ import annotations
+
+from collections.abc import AsyncIterator
+
+from anthropic import APIError, AsyncAnthropic
+
+from app.core.config import Settings
+from app.core.exceptions import ExternalServiceError
+
+
+class GenerationClient:
+    def __init__(
+        self,
+        client: AsyncAnthropic,
+        model: str,
+        max_tokens: int,
+        temperature: float,
+    ) -> None:
+        self._client = client
+        self._model = model
+        self._max_tokens = max_tokens
+        self._temperature = temperature
+
+    async def stream(self, *, system: str, user: str) -> AsyncIterator[str]:
+        """Yield answer text deltas; raise ExternalServiceError on API failure."""
+        try:
+            async with self._client.messages.stream(
+                model=self._model,
+                max_tokens=self._max_tokens,
+                temperature=self._temperature,
+                system=system,
+                messages=[{"role": "user", "content": user}],
+            ) as stream:
+                async for delta in stream.text_stream:
+                    yield delta
+        except APIError as exc:
+            raise ExternalServiceError("Answer generation failed.") from exc
+
+
+def build_generation_client(settings: Settings) -> GenerationClient | None:
+    """Build the client, or None when no API key is configured."""
+    if settings.anthropic_api_key is None:
+        return None
+    client = AsyncAnthropic(
+        api_key=settings.anthropic_api_key.get_secret_value(),
+        timeout=settings.anthropic_timeout_seconds,
+        max_retries=settings.anthropic_max_retries,
+    )
+    return GenerationClient(
+        client, settings.llm_model, settings.llm_max_tokens, settings.llm_temperature
+    )

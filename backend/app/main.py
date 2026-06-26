@@ -20,6 +20,7 @@ from app.core.constants import API_DESCRIPTION, API_TITLE, API_VERSION
 from app.core.exceptions import register_exception_handlers
 from app.core.logging import configure_logging, get_logger
 from app.db.engine import build_engine, build_sessionmaker
+from app.generation.client import build_generation_client
 from app.ingestion.embedding import build_embedding_client
 
 logger = get_logger(__name__)
@@ -36,6 +37,7 @@ def _build_lifespan(
         app.state.engine = engine
         app.state.sessionmaker = build_sessionmaker(engine)
         app.state.embedding_client = build_embedding_client(settings)
+        app.state.generation_client = build_generation_client(settings)
         logger.info("app_startup", app_env=settings.app_env)
         try:
             yield

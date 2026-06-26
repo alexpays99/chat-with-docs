@@ -42,3 +42,7 @@ RECURSIVE_SEPARATORS: Final = ("\n\n", "\n", ". ", " ", "")
 
 # ── Uploads ──
 SUPPORTED_EXTENSIONS: Final = (".pdf", ".txt", ".md", ".markdown")
+
+# ── Generation ──
+# Exact phrase the model must use when the answer is not in the retrieved context.
+IDK_RESPONSE: Final = "I don't know based on the provided documents."

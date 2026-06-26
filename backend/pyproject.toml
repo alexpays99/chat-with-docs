@@ -18,6 +18,7 @@ dependencies = [
     "pypdf>=5.1",
     "tiktoken>=0.8",
     "openai>=1.57",
+    "anthropic>=0.40",
 ]
 
 [dependency-groups]
