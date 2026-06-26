@@ -17,6 +17,7 @@ node_modules/
 .next/
 out/
 npm-debug.log*
+*.tsbuildinfo
 
 # Seed corpus (keep the instructions, not the documents)
 backend/scripts/seed_data/*

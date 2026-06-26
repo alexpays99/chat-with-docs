@@ -214,7 +214,11 @@ curl localhost:8000/health      # -> {"status": "...", "database": "...", "pgvec
   (`claude-sonnet-4-6`, async SDK) with strict grounding + exact "I don't know" abstention,
   post-generation citation validation (flags hallucinated `[n]`), `POST /chat/stream` (SSE:
   sources → tokens → done). Empty-corpus short-circuits without an LLM call. 16 new unit tests.
-  ← **awaiting review** (live streaming needs `ANTHROPIC_API_KEY`)
-- [ ] M4 — Frontend (upload UI, streaming chat, clickable inline citations, full states, trust touches)
+  Live streaming needs `ANTHROPIC_API_KEY` credits (account currently unfunded).
+- [x] **M4 — Frontend:** two-pane app (documents sidebar + chat). Drag-drop upload with progress
+  + document list with status; streaming SSE chat with **clickable inline `[n]` citations** that
+  reveal the source chunk; "Grounded in N sources" / "Not grounded" indicators; unverified-citation
+  warning; full loading/error/empty states; empty-corpus guidance; calm health-status header.
+  Typecheck + ESLint + production build all clean. ← **awaiting review**
 - [ ] M5 — Evals + observability (cost-per-query) + GitHub Actions CI + polish
 - [ ] M6 — README scaffold (facts only) + architecture mermaid + screenshots folder

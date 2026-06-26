@@ -1,20 +1,26 @@
-import { HealthStatus } from "@/components/health-status";
+"use client";
+
+import { AppHeader } from "@/components/app-header";
+import { ChatPanel } from "@/components/chat/chat-panel";
+import { DocumentList } from "@/components/documents/document-list";
+import { UploadDropzone } from "@/components/upload/upload-dropzone";
+import { useDocuments } from "@/hooks/use-documents";
 
 export default function Home() {
+  const { documents, state, error, refresh } = useDocuments();
+
   return (
-    <main className="mx-auto flex min-h-screen max-w-3xl flex-col items-center justify-center gap-10 px-6 py-16">
-      <header className="flex flex-col items-center gap-3 text-center">
-        <h1 className="text-3xl font-semibold tracking-tight">Chat With Your Docs</h1>
-        <p className="max-w-prose text-muted-foreground">
-          Grounded answers from your documents, with citations you can verify.
-        </p>
-      </header>
-
-      <HealthStatus />
-
-      <p className="text-xs text-muted-foreground">
-        Milestone 0 — scaffold. Document upload and chat arrive in the next milestones.
-      </p>
-    </main>
+    <div className="flex h-screen flex-col">
+      <AppHeader />
+      <div className="grid flex-1 grid-cols-[20rem_1fr] overflow-hidden">
+        <aside className="flex flex-col gap-4 overflow-y-auto border-r border-border bg-card p-4">
+          <UploadDropzone onUploaded={refresh} />
+          <DocumentList documents={documents} state={state} error={error} />
+        </aside>
+        <main className="overflow-hidden bg-background">
+          <ChatPanel hasDocuments={documents.length > 0} />
+        </main>
+      </div>
+    </div>
   );
 }
