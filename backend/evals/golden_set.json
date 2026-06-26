@@ -1,0 +1,50 @@
+[
+  {
+    "id": "aspirin-use",
+    "question": "What is aspirin used for?",
+    "expect_grounded": true,
+    "expect_keywords": ["fever", "pain"],
+    "expect_source_contains": "aspirin"
+  },
+  {
+    "id": "aspirin-pain",
+    "question": "Does aspirin relieve pain?",
+    "expect_grounded": true,
+    "expect_keywords": ["pain"],
+    "expect_source_contains": "pain"
+  },
+  {
+    "id": "aspirin-storage",
+    "question": "How should aspirin be stored?",
+    "expect_grounded": true,
+    "expect_keywords": ["room temperature"],
+    "expect_source_contains": "store"
+  },
+  {
+    "id": "aspirin-max-dose",
+    "question": "What is the maximum recommended dose of aspirin?",
+    "expect_grounded": true,
+    "expect_keywords": ["two"],
+    "expect_source_contains": "dose"
+  },
+  {
+    "id": "out-of-corpus-france",
+    "question": "What is the capital of France?",
+    "expect_grounded": false
+  },
+  {
+    "id": "out-of-corpus-ibuprofen",
+    "question": "What is the recommended dose of ibuprofen?",
+    "expect_grounded": false
+  },
+  {
+    "id": "out-of-corpus-side-effects",
+    "question": "What are the side effects of aspirin?",
+    "expect_grounded": false
+  },
+  {
+    "id": "out-of-corpus-hamlet",
+    "question": "Who wrote Hamlet?",
+    "expect_grounded": false
+  }
+]

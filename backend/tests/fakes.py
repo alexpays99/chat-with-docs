@@ -109,7 +109,7 @@ class StubGenerationClient:
         self._deltas = deltas
         self.called = False
 
-    async def stream(self, *, system: str, user: str) -> AsyncIterator[str]:
+    async def stream(self, *, system: str, user: str, on_usage: Any = None) -> AsyncIterator[str]:
         self.called = True
         for delta in self._deltas:
             yield delta

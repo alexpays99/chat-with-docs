@@ -2,11 +2,18 @@
 
 from __future__ import annotations
 
+from app.core.config import Settings
 from app.core.constants import IDK_RESPONSE
 from app.generation.events import DoneEvent, SourcesEvent, TokenEvent
 from app.generation.service import ChatService
 
-from tests.fakes import StubGenerationClient, StubRetrievalService, make_context, make_passage
+from tests.fakes import (
+    StubGenerationClient,
+    StubRetrievalService,
+    WhitespaceTokenizer,
+    make_context,
+    make_passage,
+)
 
 
 async def _collect(service: ChatService, query: str) -> list[object]:
@@ -16,7 +23,12 @@ async def _collect(service: ChatService, query: str) -> list[object]:
 async def test_streams_sources_tokens_then_grounded_done() -> None:
     context = make_context([make_passage(1, "aspirin reduces fever")])
     generation = StubGenerationClient(["Aspirin ", "reduces fever [1]."])
-    service = ChatService(StubRetrievalService(context), generation)  # type: ignore[arg-type]
+    service = ChatService(
+        StubRetrievalService(context),  # type: ignore[arg-type]
+        generation,  # type: ignore[arg-type]
+        Settings(),
+        tokenizer=WhitespaceTokenizer(),
+    )
 
     events = await _collect(service, "what reduces fever")
 
@@ -32,7 +44,12 @@ async def test_streams_sources_tokens_then_grounded_done() -> None:
 
 async def test_empty_context_abstains_without_calling_llm() -> None:
     generation = StubGenerationClient(["should not be used"])
-    service = ChatService(StubRetrievalService(make_context([])), generation)  # type: ignore[arg-type]
+    service = ChatService(
+        StubRetrievalService(make_context([])),  # type: ignore[arg-type]
+        generation,  # type: ignore[arg-type]
+        Settings(),
+        tokenizer=WhitespaceTokenizer(),
+    )
 
     events = await _collect(service, "unrelated question")
 
@@ -46,7 +63,12 @@ async def test_empty_context_abstains_without_calling_llm() -> None:
 async def test_hallucinated_citation_marks_not_grounded() -> None:
     context = make_context([make_passage(1, "aspirin reduces fever")])
     generation = StubGenerationClient(["Per [2], it does."])  # cites a source that wasn't supplied
-    service = ChatService(StubRetrievalService(context), generation)  # type: ignore[arg-type]
+    service = ChatService(
+        StubRetrievalService(context),  # type: ignore[arg-type]
+        generation,  # type: ignore[arg-type]
+        Settings(),
+        tokenizer=WhitespaceTokenizer(),
+    )
 
     done = (await _collect(service, "q"))[-1]
     assert isinstance(done, DoneEvent)

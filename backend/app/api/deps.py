@@ -65,8 +65,9 @@ GenerationClientDep = Annotated[GenerationClient, Depends(get_generation_client)
 def get_chat_service(
     retrieval: RetrievalServiceDep,
     generation: GenerationClientDep,
+    settings: SettingsDep,
 ) -> ChatService:
-    return ChatService(retrieval, generation)
+    return ChatService(retrieval, generation, settings)
 
 
 ChatServiceDep = Annotated[ChatService, Depends(get_chat_service)]

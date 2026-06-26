@@ -65,6 +65,11 @@ class Settings(BaseSettings):
     llm_max_tokens: int = 1024
     llm_temperature: float = 0.0  # deterministic, grounded answers
 
+    # ── Cost tracking (USD per 1M tokens; update to current provider pricing) ──
+    price_embedding_per_mtok: float = 0.02
+    price_llm_input_per_mtok: float = 3.00
+    price_llm_output_per_mtok: float = 15.00
+
     # ── External provider client tuning ──
     openai_timeout_seconds: float = 30.0
     openai_max_retries: int = 3

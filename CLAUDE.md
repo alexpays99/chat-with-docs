@@ -219,6 +219,11 @@ curl localhost:8000/health      # -> {"status": "...", "database": "...", "pgvec
   + document list with status; streaming SSE chat with **clickable inline `[n]` citations** that
   reveal the source chunk; "Grounded in N sources" / "Not grounded" indicators; unverified-citation
   warning; full loading/error/empty states; empty-corpus guidance; calm health-status header.
-  Typecheck + ESLint + production build all clean. ← **awaiting review**
-- [ ] M5 — Evals + observability (cost-per-query) + GitHub Actions CI + polish
+  Typecheck + ESLint + production build all clean.
+- [x] **M5 — Evals + observability + CI:** request-tracing middleware (request_id + latency,
+  `X-Request-ID`); per-query cost logging (latency + embedding/LLM tokens + USD from configurable
+  prices); eval harness (`evals/`, pure scoring unit-tested) over a golden set with a results
+  table; GitHub Actions CI (backend ruff/mypy/pytest with a pgvector service + migrations, frontend
+  lint/typecheck/build); secrets-hygiene verified. Harness not run live (needs credits).
+  ← **awaiting review**
 - [ ] M6 — README scaffold (facts only) + architecture mermaid + screenshots folder

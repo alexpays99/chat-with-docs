@@ -19,6 +19,7 @@ from app.core.config import Settings, get_settings
 from app.core.constants import API_DESCRIPTION, API_TITLE, API_VERSION
 from app.core.exceptions import register_exception_handlers
 from app.core.logging import configure_logging, get_logger
+from app.core.middleware import add_request_tracing
 from app.db.engine import build_engine, build_sessionmaker
 from app.generation.client import build_generation_client
 from app.ingestion.embedding import build_embedding_client
@@ -68,6 +69,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_headers=["*"],
     )
 
+    add_request_tracing(app)
     register_exception_handlers(app)
     app.include_router(api_router)
     return app

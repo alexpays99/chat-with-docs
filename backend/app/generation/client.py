@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Callable
+from dataclasses import dataclass
 
 from anthropic import APIError, AsyncAnthropic
 
@@ -11,6 +12,12 @@ from app.core.exceptions import ExternalServiceError
 from app.core.logging import get_logger
 
 logger = get_logger(__name__)
+
+
+@dataclass(frozen=True, slots=True)
+class LlmUsage:
+    input_tokens: int
+    output_tokens: int
 
 
 class GenerationClient:
@@ -26,8 +33,14 @@ class GenerationClient:
         self._max_tokens = max_tokens
         self._temperature = temperature
 
-    async def stream(self, *, system: str, user: str) -> AsyncIterator[str]:
-        """Yield answer text deltas; raise ExternalServiceError on API failure."""
+    async def stream(
+        self,
+        *,
+        system: str,
+        user: str,
+        on_usage: Callable[[LlmUsage], None] | None = None,
+    ) -> AsyncIterator[str]:
+        """Yield answer text deltas; report token usage via ``on_usage`` when complete."""
         try:
             async with self._client.messages.stream(
                 model=self._model,
@@ -38,6 +51,9 @@ class GenerationClient:
             ) as stream:
                 async for delta in stream.text_stream:
                     yield delta
+                if on_usage is not None:
+                    usage = (await stream.get_final_message()).usage
+                    on_usage(LlmUsage(usage.input_tokens, usage.output_tokens))
         except APIError as exc:
             # Log the provider's real error for the audit trail; keep the client message generic.
             logger.error("generation_failed", error=str(exc))
