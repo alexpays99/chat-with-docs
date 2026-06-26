@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from functools import lru_cache
 
-from pydantic import Field, SecretStr, field_validator
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -37,8 +37,10 @@ class Settings(BaseSettings):
     postgres_db: str = "chat_with_docs"
 
     # ── CORS ──
-    # Stored as a raw string (env-friendly) and split into a list via the validator below.
-    cors_allow_origins: list[str] = Field(default_factory=lambda: ["http://localhost:3000"])
+    # Raw comma-separated string from the environment, exposed as a list via `cors_origins`.
+    # (pydantic-settings JSON-decodes list-typed env vars, which rejects a plain
+    # comma-separated value, so we keep the field a string and split it ourselves.)
+    cors_allow_origins: str = "http://localhost:3000"
 
     # ── External providers (optional until Milestones 1/3; not needed for /health) ──
     openai_api_key: SecretStr | None = None
@@ -49,13 +51,10 @@ class Settings(BaseSettings):
     embedding_dim: int = 1536
     llm_model: str = "claude-sonnet-4-6"
 
-    @field_validator("cors_allow_origins", mode="before")
-    @classmethod
-    def _split_cors_origins(cls, value: object) -> object:
-        """Allow a comma-separated string (env-friendly) as well as a list."""
-        if isinstance(value, str):
-            return [origin.strip() for origin in value.split(",") if origin.strip()]
-        return value
+    @property
+    def cors_origins(self) -> list[str]:
+        """Allowed CORS origins parsed from the comma-separated ``cors_allow_origins``."""
+        return [origin.strip() for origin in self.cors_allow_origins.split(",") if origin.strip()]
 
     @property
     def sqlalchemy_dsn(self) -> str:
