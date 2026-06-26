@@ -15,11 +15,8 @@ from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import create_async_engine
 
 from app.core.config import get_settings
+from app.db import models  # noqa: F401  (registers all tables on Base.metadata)
 from app.db.base import Base
-
-# Importing the models module registers all tables on Base.metadata for autogenerate.
-# (Models are added in Milestone 1; this import is a no-op until then.)
-# from app.db import models  # noqa: F401  -- uncomment when models exist
 
 config = context.config
 if config.config_file_name is not None:

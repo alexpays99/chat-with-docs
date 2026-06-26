@@ -18,6 +18,10 @@ node_modules/
 out/
 npm-debug.log*
 
+# Seed corpus (keep the instructions, not the documents)
+backend/scripts/seed_data/*
+!backend/scripts/seed_data/README.md
+
 # OS / editor
 .DS_Store
 .idea/

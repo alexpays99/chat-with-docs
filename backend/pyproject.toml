@@ -14,6 +14,10 @@ dependencies = [
     "alembic>=1.14",
     "pgvector>=0.3.6",
     "structlog>=24.4",
+    "python-multipart>=0.0.18",
+    "pypdf>=5.1",
+    "tiktoken>=0.8",
+    "openai>=1.57",
 ]
 
 [dependency-groups]
@@ -67,6 +71,10 @@ warn_unused_ignores = true
 warn_redundant_casts = true
 # Migration scripts are dynamically generated; don't hold them to strict typing.
 exclude = ["app/db/migrations/"]
+
+[[tool.mypy.overrides]]
+module = ["pgvector.*", "tiktoken", "pypdf"]
+ignore_missing_imports = true
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Tests

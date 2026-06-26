@@ -9,6 +9,7 @@ makes the dependency overridable in tests.
 from __future__ import annotations
 
 from collections.abc import AsyncIterator
+from typing import cast
 
 from fastapi import Request
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
@@ -16,7 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 def get_sessionmaker(request: Request) -> async_sessionmaker[AsyncSession]:
     """Fetch the sessionmaker created during the lifespan from application state."""
-    return request.app.state.sessionmaker
+    return cast("async_sessionmaker[AsyncSession]", request.app.state.sessionmaker)
 
 
 async def get_session(request: Request) -> AsyncIterator[AsyncSession]:

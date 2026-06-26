@@ -7,6 +7,7 @@ Revision ID: 0001_enable_pgvector
 Revises:
 Create Date: 2026-06-26 00:00:00+00:00
 """
+
 from __future__ import annotations
 
 from collections.abc import Sequence

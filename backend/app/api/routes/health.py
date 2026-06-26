@@ -7,6 +7,8 @@ healthchecks can act on it.
 
 from __future__ import annotations
 
+from typing import Annotated
+
 from fastapi import APIRouter, Depends, Response, status
 from pydantic import BaseModel
 from sqlalchemy import text
@@ -52,7 +54,7 @@ async def _check_pgvector(session: AsyncSession) -> str:
 )
 async def health(
     response: Response,
-    session: AsyncSession = Depends(get_session),
+    session: Annotated[AsyncSession, Depends(get_session)],
 ) -> HealthResponse:
     """Probe the database connection and the pgvector extension."""
     database_status = STATUS_OK

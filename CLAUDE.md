@@ -53,6 +53,10 @@ and one-command setup.
 - **Model defaults (config, never hardcoded in logic):** LLM `claude-sonnet-4-6`,
   embeddings `text-embedding-3-small` (1536-dim). Cost/price constants are added in Milestone 5
   and verified against current Anthropic/OpenAI pricing at that point.
+- **Secrets / config:** single root `.env` for one-command compose. Backend secrets
+  (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `DATABASE_URL`) are scoped to the `api` service only and
+  never reach the `web` container or its bundle. The browser calls the api; the api calls the
+  LLM/embedding providers. Only `NEXT_PUBLIC_API_URL` (public, non-secret) is exposed to the frontend.
 
 ### Dependency policy
 - **Do not add any library not implied by the table above without asking first.**
@@ -197,8 +201,11 @@ curl localhost:8000/health      # -> {"status": "...", "database": "...", "pgvec
 
 - [x] **M0 — Scaffolding:** monorepo, docker compose (web/api/postgres+pgvector), `uv`/ruff/mypy/
   pytest configured, Alembic with pgvector extension migration, `GET /health` (DB + pgvector
-  status), Next.js app shell that reaches the API, complete `.env.example`. ← **awaiting review**
-- [ ] M1 — Ingestion (upload, loaders, chunking, batched embeddings, persistence + indexes, tests)
+  status), Next.js app shell that reaches the API, complete `.env.example`. Verified live.
+- [x] **M1 — Ingestion:** `POST /documents` upload, PDF/TXT/MD loaders, structure-aware token
+  chunking (configurable size/overlap, page/section metadata), batched embeddings (retry/timeout),
+  persistence with HNSW + FTS GIN indexes, `GET /documents`. 20 backend unit tests; ruff/mypy
+  clean. Error precedence: size→type→empty→config. ← **awaiting review**
 - [ ] M2 — Retrieval (vector + FTS + RRF fusion, token-budget context assembler, tests)
 - [ ] M3 — Generation (versioned prompts, streaming Claude, strict grounding, citation validation, `/chat/stream`)
 - [ ] M4 — Frontend (upload UI, streaming chat, clickable inline citations, full states, trust touches)

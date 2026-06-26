@@ -33,8 +33,10 @@ services:
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       EMBEDDING_MODEL: ${EMBEDDING_MODEL:-text-embedding-3-small}
-      EMBEDDING_DIM: ${EMBEDDING_DIM:-1536}
       LLM_MODEL: ${LLM_MODEL:-claude-sonnet-4-6}
+      CHUNK_MAX_TOKENS: ${CHUNK_MAX_TOKENS:-512}
+      CHUNK_OVERLAP_TOKENS: ${CHUNK_OVERLAP_TOKENS:-50}
+      EMBEDDING_BATCH_SIZE: ${EMBEDDING_BATCH_SIZE:-128}
     ports:
       - "8000:8000"
     depends_on:
@@ -42,10 +44,12 @@ services:
         condition: service_healthy
 
   web:
+    # Secret isolation: web receives ONLY the public API URL — no DB/LLM keys ever reach the
+    # frontend container or its bundle. The browser calls the api; the api calls OpenAI/Anthropic.
     build:
       context: ./frontend
       args:
-        # NEXT_PUBLIC_* must be present at build time (inlined into the client bundle).
+        # NEXT_PUBLIC_* is inlined into the client bundle at build time, so it must be non-secret.
         NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
     ports:
       - "3000:3000"

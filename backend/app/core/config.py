@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from functools import lru_cache
 
-from pydantic import SecretStr
+from pydantic import SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -46,10 +46,33 @@ class Settings(BaseSettings):
     openai_api_key: SecretStr | None = None
     anthropic_api_key: SecretStr | None = None
 
-    # ── Model configuration ──
+    # ── Model configuration (vector dim is fixed in constants.EMBEDDING_DIM) ──
     embedding_model: str = "text-embedding-3-small"
-    embedding_dim: int = 1536
     llm_model: str = "claude-sonnet-4-6"
+
+    # ── Ingestion / chunking ──
+    chunk_max_tokens: int = 512
+    chunk_overlap_tokens: int = 50
+    embedding_batch_size: int = 128
+    max_upload_bytes: int = 10 * 1024 * 1024  # 10 MiB
+
+    # ── External provider client tuning ──
+    openai_timeout_seconds: float = 30.0
+    openai_max_retries: int = 3
+
+    @field_validator("openai_api_key", "anthropic_api_key", mode="before")
+    @classmethod
+    def _blank_secret_is_unset(cls, value: object) -> object:
+        # Empty env vars (e.g. OPENAI_API_KEY=) must read as "not configured", not SecretStr("").
+        if isinstance(value, str) and not value.strip():
+            return None
+        return value
+
+    @model_validator(mode="after")
+    def _check_chunk_overlap(self) -> Settings:
+        if self.chunk_overlap_tokens >= self.chunk_max_tokens:
+            raise ValueError("chunk_overlap_tokens must be smaller than chunk_max_tokens")
+        return self
 
     @property
     def cors_origins(self) -> list[str]:

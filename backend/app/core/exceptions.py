@@ -46,6 +46,34 @@ class ServiceUnavailableError(AppError):
     error_code = "service_unavailable"
 
 
+class ConfigurationError(AppError):
+    """A required configuration value (e.g. an API key) is missing."""
+
+    status_code = status.HTTP_503_SERVICE_UNAVAILABLE
+    error_code = "configuration_error"
+
+
+class UnsupportedFileTypeError(AppError):
+    """An uploaded file has an extension the ingestion pipeline cannot parse."""
+
+    status_code = status.HTTP_415_UNSUPPORTED_MEDIA_TYPE
+    error_code = "unsupported_file_type"
+
+
+class FileTooLargeError(AppError):
+    """An uploaded file exceeds the configured size limit."""
+
+    status_code = status.HTTP_413_CONTENT_TOO_LARGE
+    error_code = "file_too_large"
+
+
+class EmptyDocumentError(AppError):
+    """An uploaded file yielded no extractable text to index."""
+
+    status_code = status.HTTP_422_UNPROCESSABLE_CONTENT
+    error_code = "empty_document"
+
+
 def _error_response(error_code: str, message: str, status_code: int) -> JSONResponse:
     return JSONResponse(
         status_code=status_code,

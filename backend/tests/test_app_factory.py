@@ -6,10 +6,9 @@ embed -> hybrid query -> grounded answer) arrive with the milestones that add th
 
 from __future__ import annotations
 
-from fastapi import FastAPI
-
 from app.core.config import Settings
 from app.main import create_app
+from fastapi import FastAPI
 
 
 def _test_settings() -> Settings:
@@ -23,7 +22,9 @@ def test_create_app_returns_configured_instance() -> None:
     assert app.title
 
 
-def test_health_route_is_registered() -> None:
+def test_routes_are_registered() -> None:
+    # OpenAPI paths resolve included routers (app.routes holds lazy placeholders).
     app = create_app(_test_settings())
-    paths = {getattr(route, "path", None) for route in app.routes}
+    paths = app.openapi()["paths"]
     assert "/health" in paths
+    assert "/documents" in paths

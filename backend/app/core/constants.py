@@ -24,3 +24,21 @@ STATUS_DEGRADED: Final = "degraded"
 
 # Postgres extension that backs vector similarity search; checked at startup and in /health.
 PGVECTOR_EXTENSION: Final = "vector"
+
+# ── Embeddings / vectors ──
+EMBEDDING_DIM: Final = 1536  # text-embedding-3-small; fixed by the DB column (migration to change)
+EMBEDDING_ENCODING: Final = "cl100k_base"  # tiktoken encoding for token counting
+
+# ── Full-text search ──
+FTS_LANGUAGE: Final = "english"
+
+# ── HNSW index build parameters (pgvector) ──
+HNSW_M: Final = 16
+HNSW_EF_CONSTRUCTION: Final = 64
+
+# ── Chunking ──
+# Recursive separators, widest boundary first; "" forces a hard token split.
+RECURSIVE_SEPARATORS: Final = ("\n\n", "\n", ". ", " ", "")
+
+# ── Uploads ──
+SUPPORTED_EXTENSIONS: Final = (".pdf", ".txt", ".md", ".markdown")

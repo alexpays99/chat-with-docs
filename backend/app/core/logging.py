@@ -8,6 +8,7 @@ and cost fields (added in Milestone 5) without changing the logging surface.
 from __future__ import annotations
 
 import logging
+from typing import cast
 
 import structlog
 
@@ -36,4 +37,4 @@ def configure_logging(log_level: str = "INFO") -> None:
 
 def get_logger(name: str | None = None) -> structlog.stdlib.BoundLogger:
     """Return a bound structlog logger; prefer a module-level ``__name__``."""
-    return structlog.get_logger(name)
+    return cast("structlog.stdlib.BoundLogger", structlog.get_logger(name))
