@@ -18,8 +18,12 @@ function sourceLabel(source: Source): string {
   return parts.join(" · ");
 }
 
-/** Render answer text, turning [n] markers into buttons that reveal source n. */
-function renderWithCitations(content: string, onCite: (n: number) => void) {
+/** Render answer text, turning [n] markers into clickable pills (tooltip = source label). */
+function renderWithCitations(
+  content: string,
+  onCite: (n: number) => void,
+  labelFor: (n: number) => string | undefined,
+) {
   const nodes: React.ReactNode[] = [];
   let last = 0;
   let match: RegExpExecArray | null;
@@ -33,10 +37,11 @@ function renderWithCitations(content: string, onCite: (n: number) => void) {
       <button
         key={`c-${match.index}`}
         type="button"
+        title={labelFor(n)}
         onClick={() => onCite(n)}
-        className="mx-0.5 rounded bg-primary/10 px-1 text-xs font-medium text-primary hover:bg-primary/20"
+        className="mx-0.5 cursor-pointer rounded bg-primary/10 px-1 align-baseline text-xs font-semibold text-primary hover:bg-primary/20"
       >
-        [{n}]
+        {n}
       </button>,
     );
     last = match.index + match[0].length;
@@ -72,47 +77,50 @@ function GroundingNote({ message }: { message: ChatMessage }) {
   );
 }
 
-interface SourceAccordionProps {
-  sources: Source[];
-  expanded: Set<number>;
+interface SourceCardProps {
+  source: Source;
+  open: boolean;
   onToggle: (citation: number) => void;
   registerRef: (citation: number, el: HTMLDivElement | null) => void;
 }
 
-function SourceAccordion({ sources, expanded, onToggle, registerRef }: SourceAccordionProps) {
+function SourceCard({ source, open, onToggle, registerRef }: SourceCardProps) {
+  const ref = source.source;
+  const location = [ref.page !== null ? `Page ${ref.page}` : null, ref.section]
+    .filter(Boolean)
+    .join(" · ");
   return (
-    <div className="mt-3 flex flex-col gap-1.5 border-t border-border pt-3">
-      <p className="text-xs font-medium text-muted-foreground">Sources</p>
-      {sources.map((source) => {
-        const open = expanded.has(source.citation);
-        return (
-          <div
-            key={source.chunk_id}
-            ref={(el) => registerRef(source.citation, el)}
-            className={cn(
-              "rounded-lg border border-border bg-background transition-colors",
-              open && "border-primary/40",
-            )}
-          >
-            <button
-              type="button"
-              onClick={() => onToggle(source.citation)}
-              className="flex w-full items-center gap-2 px-3 py-2 text-left"
-            >
-              <ChevronRight
-                className={cn(
-                  "size-3.5 shrink-0 text-muted-foreground transition-transform",
-                  open && "rotate-90",
-                )}
-              />
-              <span className="truncate text-xs font-medium text-muted-foreground">
-                [{source.citation}] {sourceLabel(source)}
-              </span>
-            </button>
-            {open && <p className="px-3 pb-2.5 pl-8 text-sm text-foreground">{source.content}</p>}
-          </div>
-        );
-      })}
+    <div
+      ref={(el) => registerRef(source.citation, el)}
+      className={cn(
+        "rounded-lg border bg-background px-3 py-2 transition-colors",
+        open ? "border-primary/50" : "border-border",
+      )}
+    >
+      <button
+        type="button"
+        onClick={() => onToggle(source.citation)}
+        className="flex w-full items-start gap-2 text-left"
+      >
+        <span className="mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-md bg-primary/10 text-[11px] font-semibold text-primary">
+          {source.citation}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-xs font-medium text-foreground">{ref.filename}</span>
+          {location && (
+            <span className="block truncate text-[11px] text-muted-foreground">{location}</span>
+          )}
+        </span>
+        <ChevronRight
+          className={cn(
+            "mt-0.5 size-3.5 shrink-0 text-muted-foreground transition-transform",
+            open && "rotate-90",
+          )}
+        />
+      </button>
+      <p className={cn("mt-1.5 text-sm text-foreground", !open && "line-clamp-2")}>
+        {source.content}
+      </p>
     </div>
   );
 }
@@ -130,6 +138,8 @@ export function Message({ message }: { message: ChatMessage }) {
       </div>
     );
   }
+
+  const labelByCitation = new Map(message.sources.map((s) => [s.citation, sourceLabel(s)]));
 
   function toggle(citation: number) {
     setExpanded((prev) => {
@@ -157,7 +167,7 @@ export function Message({ message }: { message: ChatMessage }) {
           </span>
         ) : (
           <p className="whitespace-pre-wrap text-sm text-foreground">
-            {renderWithCitations(message.content, reveal)}
+            {renderWithCitations(message.content, reveal, (n) => labelByCitation.get(n))}
           </p>
         )}
 
@@ -169,13 +179,22 @@ export function Message({ message }: { message: ChatMessage }) {
         )}
 
         <GroundingNote message={message} />
+
         {message.sources.length > 0 && (
-          <SourceAccordion
-            sources={message.sources}
-            expanded={expanded}
-            onToggle={toggle}
-            registerRef={(citation, el) => refs.current.set(citation, el)}
-          />
+          <div className="mt-3 flex flex-col gap-1.5 border-t border-border pt-3">
+            <p className="text-xs font-medium text-muted-foreground">
+              Sources ({message.sources.length})
+            </p>
+            {message.sources.map((source) => (
+              <SourceCard
+                key={source.chunk_id}
+                source={source}
+                open={expanded.has(source.citation)}
+                onToggle={toggle}
+                registerRef={(citation, el) => refs.current.set(citation, el)}
+              />
+            ))}
+          </div>
         )}
       </div>
     </div>
