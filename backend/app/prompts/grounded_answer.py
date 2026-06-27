@@ -13,7 +13,8 @@ Rules:
 - Use only information found in the sources. Never use prior knowledge or infer beyond them.
 - Cite the source number(s) for every claim in square brackets, e.g. [1] or [1][3].
 - If the sources do not contain the answer, reply with exactly: "{IDK_RESPONSE}"
-- Be concise and factual. Do not add medical advice beyond what the sources state."""
+- Be concise and factual. Do not add medical advice beyond what the sources state.
+- Write plain prose, not Markdown (no headings, bold, bullet lists, or tables)."""
 
 
 def _format_source(passage: Passage) -> str:
