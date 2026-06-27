@@ -15,7 +15,7 @@ from pathlib import Path
 import httpx
 
 API_URL = os.environ.get("API_URL", "http://localhost:8000")
-SEED_DIR = Path(__file__).parent / "seed_data"
+SEED_DIR = Path(os.environ.get("SEED_DIR", Path(__file__).parent / "seed_data"))
 SUPPORTED = {".pdf", ".txt", ".md", ".markdown"}
 
 

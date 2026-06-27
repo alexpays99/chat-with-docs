@@ -11,20 +11,27 @@ and scores four things plus latency:
 
 ## Run
 
-The harness makes real OpenAI + Anthropic calls, so bring the stack up and configure keys first:
+The harness makes real OpenAI + Anthropic calls, so bring the stack up, seed the corpus the
+golden set expects, then run:
 
 ```bash
 docker compose up -d
-# seed the corpus the golden set expects (see scripts/seed.py / seed_data/)
+# seed the eval corpus (6 documents the golden set is keyed to)
+SEED_DIR="$(pwd)/evals/corpus" API_URL=http://localhost:8000 uv run python scripts/seed.py
+# run the 22-item golden set
 API_URL=http://localhost:8000 uv run python evals/harness.py
 ```
 
 It prints a results table and writes `evals/results.md`.
 
-## Golden set
+## Golden set & corpus
 
-`golden_set.json` is keyed to the seed corpus. The committed set is a starter (aspirin facts
-plus out-of-corpus probes). Expanding it to 15–20 items over the real public seed documents
-(FDA labels, PubMed/ClinicalTrials open-access summaries) is the intended next step.
+`golden_set.json` is 22 items (14 grounded across 6 medications + 8 out-of-corpus probes that
+must trigger honest abstention), keyed to the documents in `corpus/`.
+
+The files in `corpus/` are **illustrative demo content, clearly labelled as such** — short
+stand-ins for the real public seed documents (FDA/DailyMed labels, PubMed/ClinicalTrials
+open-access summaries). Swapping them for real fetched documents (and growing the golden set
+to match) is the intended production step.
 
 Scoring logic lives in `scoring.py` (pure, unit-tested in `tests/test_evals_scoring.py`).

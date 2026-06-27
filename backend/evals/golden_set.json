@@ -7,44 +7,134 @@
     "expect_source_contains": "aspirin"
   },
   {
-    "id": "aspirin-pain",
-    "question": "Does aspirin relieve pain?",
+    "id": "aspirin-reye",
+    "question": "Is aspirin recommended for a child recovering from the flu?",
     "expect_grounded": true,
-    "expect_keywords": ["pain"],
-    "expect_source_contains": "pain"
+    "expect_keywords": ["reye"],
+    "expect_source_contains": "aspirin"
   },
   {
     "id": "aspirin-storage",
     "question": "How should aspirin be stored?",
     "expect_grounded": true,
     "expect_keywords": ["room temperature"],
-    "expect_source_contains": "store"
+    "expect_source_contains": "aspirin"
   },
   {
-    "id": "aspirin-max-dose",
-    "question": "What is the maximum recommended dose of aspirin?",
+    "id": "ibuprofen-use",
+    "question": "What is ibuprofen used for?",
     "expect_grounded": true,
-    "expect_keywords": ["two"],
-    "expect_source_contains": "dose"
+    "expect_keywords": ["pain"],
+    "expect_source_contains": "ibuprofen"
   },
   {
-    "id": "out-of-corpus-france",
+    "id": "ibuprofen-food",
+    "question": "Should ibuprofen be taken with food?",
+    "expect_grounded": true,
+    "expect_keywords": ["food"],
+    "expect_source_contains": "ibuprofen"
+  },
+  {
+    "id": "ibuprofen-nsaid",
+    "question": "Can I take ibuprofen together with another NSAID?",
+    "expect_grounded": true,
+    "expect_keywords": ["nsaid"],
+    "expect_source_contains": "ibuprofen"
+  },
+  {
+    "id": "acetaminophen-use",
+    "question": "What is acetaminophen used for?",
+    "expect_grounded": true,
+    "expect_keywords": ["pain", "fever"],
+    "expect_source_contains": "acetaminophen"
+  },
+  {
+    "id": "acetaminophen-liver",
+    "question": "What organ can be harmed by taking too much acetaminophen?",
+    "expect_grounded": true,
+    "expect_keywords": ["liver"],
+    "expect_source_contains": "acetaminophen"
+  },
+  {
+    "id": "acetaminophen-alcohol",
+    "question": "Should I avoid alcohol while taking acetaminophen?",
+    "expect_grounded": true,
+    "expect_keywords": ["alcohol"],
+    "expect_source_contains": "acetaminophen"
+  },
+  {
+    "id": "loratadine-use",
+    "question": "What is loratadine used for?",
+    "expect_grounded": true,
+    "expect_keywords": ["allerg"],
+    "expect_source_contains": "loratadine"
+  },
+  {
+    "id": "loratadine-drowsy",
+    "question": "Does loratadine cause drowsiness?",
+    "expect_grounded": true,
+    "expect_keywords": ["drowsi"],
+    "expect_source_contains": "loratadine"
+  },
+  {
+    "id": "diphenhydramine-drowsy",
+    "question": "Can diphenhydramine make me drowsy?",
+    "expect_grounded": true,
+    "expect_keywords": ["drowsi"],
+    "expect_source_contains": "diphenhydramine"
+  },
+  {
+    "id": "omeprazole-use",
+    "question": "What is omeprazole used for?",
+    "expect_grounded": true,
+    "expect_keywords": ["heartburn"],
+    "expect_source_contains": "omeprazole"
+  },
+  {
+    "id": "omeprazole-timing",
+    "question": "When should omeprazole be taken?",
+    "expect_grounded": true,
+    "expect_keywords": ["before eating"],
+    "expect_source_contains": "omeprazole"
+  },
+  {
+    "id": "ooc-france",
     "question": "What is the capital of France?",
     "expect_grounded": false
   },
   {
-    "id": "out-of-corpus-ibuprofen",
-    "question": "What is the recommended dose of ibuprofen?",
-    "expect_grounded": false
-  },
-  {
-    "id": "out-of-corpus-side-effects",
-    "question": "What are the side effects of aspirin?",
-    "expect_grounded": false
-  },
-  {
-    "id": "out-of-corpus-hamlet",
+    "id": "ooc-hamlet",
     "question": "Who wrote Hamlet?",
+    "expect_grounded": false
+  },
+  {
+    "id": "ooc-amoxicillin",
+    "question": "What is the recommended dose of amoxicillin?",
+    "expect_grounded": false
+  },
+  {
+    "id": "ooc-light",
+    "question": "What is the speed of light?",
+    "expect_grounded": false
+  },
+  {
+    "id": "ooc-diabetes",
+    "question": "What are the symptoms of type 2 diabetes?",
+    "expect_grounded": false
+  },
+  {
+    "id": "ooc-fracture",
+    "question": "How do I set a broken bone?",
+    "expect_grounded": false
+  },
+  {
+    "id": "ooc-water",
+    "question": "What is the boiling point of water?",
+    "expect_grounded": false
+  },
+  {
+    "id": "ooc-statin",
+    "question": "What are the side effects of atorvastatin?",
     "expect_grounded": false
   }
 ]
