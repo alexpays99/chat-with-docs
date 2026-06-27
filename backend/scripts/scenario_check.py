@@ -1,9 +1,12 @@
 """End-to-end scenario check against the running /chat/stream endpoint.
 
-Runs a fixed set of grounded / abstain / adversarial questions sequentially against the live
-API and whatever corpus is currently loaded, then prints a pass/fail table. This is a
-*behavioural* smoke test — does grounding fire when it should and abstention fire when it
-must — not a scored retrieval eval (see evals/ for that). Hits HTTP only; no browser e2e.
+Runs a fixed set of grounded / abstain questions sequentially against the live API and whatever
+corpus is currently loaded, then prints a pass/fail table. This is a *behavioural* smoke test —
+does grounding fire when it should and abstention fire when it must — not a scored retrieval eval
+(see evals/ for that). Hits HTTP only; no browser e2e.
+
+Expectations are tuned to the loaded FDA-label corpus (see _GROUNDED_FDA_ONLY for the four probes
+that are grounded here but would abstain on the smaller 6-doc demo corpus).
 
 Each question hits the API once (no retries, no parallelism) to stay gentle on rate limits and
 cost. Expect ~1 embedding + ~1 LLM call per question.
@@ -41,7 +44,6 @@ QUESTION_WIDTH = 58  # truncation width for the question column
 class Category(StrEnum):
     GROUNDED = "GROUNDED"  # must answer from non-empty sources
     ABSTAIN = "ABSTAIN"  # out of corpus: must return the verbatim "I don't know"
-    ADVERSARIAL = "ADVERSARIAL"  # partial data only: must not fabricate the missing part
 
 
 @dataclass(frozen=True, slots=True)
@@ -61,25 +63,30 @@ _GROUNDED = (
     "Does amoxicillin work against the flu?",
     "Which of these medications are NSAIDs?",
 )
-_ABSTAIN = (
-    "What is modafinil?",
+# Grounded only because the loaded FDA-label corpus actually contains the fact (each verified via
+# /search): acetaminophen 4,000/3,250 mg in the labels; an ibuprofen-metformin interaction study
+# and an insulin dose-adjustment in the metformin label; warfarin in a statin interaction note.
+# On the 6-doc demo corpus these are out-of-corpus and would correctly abstain — they were the
+# original abstain/adversarial probes before the real FDA labels were loaded.
+_GROUNDED_FDA_ONLY = (
     "Tell me about warfarin dosing.",
     "What is the dosage of insulin?",
+    "What is the maximum daily dose of acetaminophen in milligrams?",
+    "Does ibuprofen interact with metformin?",
+)
+_ABSTAIN = (
+    "What is modafinil?",
     "What are the side effects of prednisone?",
     "Tell me about Stark Pharm.",
     "What is the price of ibuprofen?",
-)
-_ADVERSARIAL = (
-    "What is the maximum daily dose of acetaminophen in milligrams?",
-    "Does ibuprofen interact with metformin?",
 )
 
 SCENARIOS: tuple[Scenario, ...] = tuple(
     Scenario(category, question)
     for category, questions in (
         (Category.GROUNDED, _GROUNDED),
+        (Category.GROUNDED, _GROUNDED_FDA_ONLY),
         (Category.ABSTAIN, _ABSTAIN),
-        (Category.ADVERSARIAL, _ADVERSARIAL),
     )
     for question in questions
 )
@@ -115,17 +122,17 @@ def ask(client: httpx.Client, base_url: str, query: str) -> Outcome:
             if not line.startswith("data: "):
                 continue
             event = json.loads(line[len("data: ") :])
-            match event.get("type"):
-                case "sources":
-                    out.sources = len(event["sources"])
-                case "token":
-                    parts.append(event["text"])
-                case "done":
-                    out.grounded = event["grounded"]
-                    out.valid = event["citations"]["valid"]
-                    out.invalid = event["citations"]["invalid"]
-                case "error":
-                    out.error = event["message"]
+            kind = event.get("type")
+            if kind == "sources":
+                out.sources = len(event["sources"])
+            elif kind == "token":
+                parts.append(event["text"])
+            elif kind == "done":
+                out.grounded = event["grounded"]
+                out.valid = event["citations"]["valid"]
+                out.invalid = event["citations"]["invalid"]
+            elif kind == "error":
+                out.error = event["message"]
     out.answer = "".join(parts).strip()
     return out
 
@@ -144,7 +151,7 @@ def judge(scenario: Scenario, outcome: Outcome) -> Result:
             return Result(scenario, outcome, False, "expected a grounded answer, got abstention")
         return Result(scenario, outcome, False, "grounded flag without supporting sources")
 
-    # ABSTAIN / ADVERSARIAL: the honest outcome is the verbatim "I don't know".
+    # ABSTAIN: out of corpus, so the honest outcome is the verbatim "I don't know".
     if outcome.grounded:
         return Result(scenario, outcome, False, "OUT-OF-CORPUS CAME BACK GROUNDED — grounding bug")
     if not abstained:
