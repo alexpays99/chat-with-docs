@@ -81,6 +81,11 @@ exclude = ["app/db/migrations/"]
 module = ["pgvector.*", "tiktoken", "pypdf"]
 ignore_missing_imports = true
 
+# Pylance/Pyright (editor type checker) doesn't read mypy's config; pin the same target so it
+# doesn't fall back to an older Python and flag 3.10+ syntax such as match statements.
+[tool.pyright]
+pythonVersion = "3.12"
+
 # ─────────────────────────────────────────────────────────────────────────────
 # Tests
 # ─────────────────────────────────────────────────────────────────────────────

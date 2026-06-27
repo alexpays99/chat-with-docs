@@ -122,17 +122,17 @@ def ask(client: httpx.Client, base_url: str, query: str) -> Outcome:
             if not line.startswith("data: "):
                 continue
             event = json.loads(line[len("data: ") :])
-            kind = event.get("type")
-            if kind == "sources":
-                out.sources = len(event["sources"])
-            elif kind == "token":
-                parts.append(event["text"])
-            elif kind == "done":
-                out.grounded = event["grounded"]
-                out.valid = event["citations"]["valid"]
-                out.invalid = event["citations"]["invalid"]
-            elif kind == "error":
-                out.error = event["message"]
+            match event.get("type"):
+                case "sources":
+                    out.sources = len(event["sources"])
+                case "token":
+                    parts.append(event["text"])
+                case "done":
+                    out.grounded = event["grounded"]
+                    out.valid = event["citations"]["valid"]
+                    out.invalid = event["citations"]["invalid"]
+                case "error":
+                    out.error = event["message"]
     out.answer = "".join(parts).strip()
     return out
 
