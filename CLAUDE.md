@@ -226,4 +226,8 @@ curl localhost:8000/health      # -> {"status": "...", "database": "...", "pgvec
   table; GitHub Actions CI (backend ruff/mypy/pytest with a pgvector service + migrations, frontend
   lint/typecheck/build); secrets-hygiene verified. Harness not run live (needs credits).
   ← **awaiting review**
-- [ ] M6 — README scaffold (facts only) + architecture mermaid + screenshots folder
+- [x] **M6 — README scaffold (FACTS only):** `README.md` with all 9 required sections — setup +
+  architecture (with mermaid) written fully; productionization checklist, RAG-decision tables,
+  key-decisions, standards followed/skipped, "how I used AI tools" filled with facts; every
+  reasoning/"why" block left as a `<!-- TODO(Alex): … -->` placeholder. `docs/architecture.md`
+  (system + ingestion + query mermaid diagrams) and `docs/screenshots/`. ← **awaiting review**
