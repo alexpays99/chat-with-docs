@@ -1,8 +1,6 @@
+import { config } from "@/lib/config";
 import type { ChatPayload, DocumentResponse, Source } from "@/types/api";
 import type { HealthResponse } from "@/types/health";
-
-// Browser-reachable API base URL, inlined at build time from NEXT_PUBLIC_API_URL.
-export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
 /** Error type for all API client calls, carrying an optional HTTP status. */
 export class ApiError extends Error {
@@ -27,7 +25,7 @@ async function errorMessage(response: Response, fallback: string): Promise<strin
 export async function getHealth(signal?: AbortSignal): Promise<HealthResponse> {
   let response: Response;
   try {
-    response = await fetch(`${API_BASE_URL}/health`, { signal, cache: "no-store" });
+    response = await fetch(`${config.apiBaseUrl}/health`, { signal, cache: "no-store" });
   } catch {
     throw new ApiError("Unable to reach the API.");
   }
@@ -40,7 +38,7 @@ export async function getHealth(signal?: AbortSignal): Promise<HealthResponse> {
 export async function listDocuments(signal?: AbortSignal): Promise<DocumentResponse[]> {
   let response: Response;
   try {
-    response = await fetch(`${API_BASE_URL}/documents`, { signal, cache: "no-store" });
+    response = await fetch(`${config.apiBaseUrl}/documents`, { signal, cache: "no-store" });
   } catch {
     throw new ApiError("Unable to reach the API.");
   }
@@ -57,7 +55,7 @@ export function uploadDocument(
 ): Promise<DocumentResponse> {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
-    xhr.open("POST", `${API_BASE_URL}/documents`);
+    xhr.open("POST", `${config.apiBaseUrl}/documents`);
     xhr.upload.onprogress = (event) => {
       if (event.lengthComputable) onProgress(Math.round((event.loaded / event.total) * 100));
     };
@@ -96,7 +94,7 @@ export async function streamChat(
 ): Promise<void> {
   let response: Response;
   try {
-    response = await fetch(`${API_BASE_URL}/chat/stream`, {
+    response = await fetch(`${config.apiBaseUrl}/chat/stream`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ query }),
