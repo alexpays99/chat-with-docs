@@ -53,6 +53,13 @@ class ConfigurationError(AppError):
     error_code = "configuration_error"
 
 
+class NotFoundError(AppError):
+    """A requested resource does not exist."""
+
+    status_code = status.HTTP_404_NOT_FOUND
+    error_code = "not_found"
+
+
 class UnsupportedFileTypeError(AppError):
     """An uploaded file has an extension the ingestion pipeline cannot parse."""
 

@@ -15,7 +15,7 @@ export default function Home() {
       <div className="grid flex-1 grid-cols-[20rem_1fr] overflow-hidden">
         <aside className="flex flex-col gap-4 overflow-y-auto border-r border-border bg-card p-4">
           <UploadDropzone onUploaded={refresh} />
-          <DocumentList documents={documents} state={state} error={error} />
+          <DocumentList documents={documents} state={state} error={error} onChanged={refresh} />
         </aside>
         <main className="overflow-hidden bg-background">
           <ChatPanel hasDocuments={documents.length > 0} />

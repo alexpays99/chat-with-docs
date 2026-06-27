@@ -48,6 +48,18 @@ export async function listDocuments(signal?: AbortSignal): Promise<DocumentRespo
   return (await response.json()) as DocumentResponse[];
 }
 
+export async function deleteDocument(id: string): Promise<void> {
+  let response: Response;
+  try {
+    response = await fetch(`${config.apiBaseUrl}/documents/${id}`, { method: "DELETE" });
+  } catch {
+    throw new ApiError("Unable to reach the API.");
+  }
+  if (!response.ok) {
+    throw new ApiError(await errorMessage(response, "Failed to delete document."), response.status);
+  }
+}
+
 /** Upload a file via XHR so we can report upload progress (fetch can't). */
 export function uploadDocument(
   file: File,

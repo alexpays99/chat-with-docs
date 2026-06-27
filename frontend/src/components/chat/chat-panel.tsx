@@ -1,14 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { MessageSquareText, SendHorizonal } from "lucide-react";
+import { Eraser, MessageSquareText, SendHorizonal } from "lucide-react";
 
 import { Message } from "@/components/chat/message";
 import { Button } from "@/components/ui/button";
 import { useChat } from "@/hooks/use-chat";
 
 export function ChatPanel({ hasDocuments }: { hasDocuments: boolean }) {
-  const { messages, isStreaming, send } = useChat();
+  const { messages, isStreaming, send, clear } = useChat();
   const [query, setQuery] = useState("");
   const bottomRef = useRef<HTMLDivElement>(null);
 
@@ -25,6 +25,19 @@ export function ChatPanel({ hasDocuments }: { hasDocuments: boolean }) {
 
   return (
     <div className="flex h-full flex-col">
+      {messages.length > 0 && (
+        <div className="flex items-center justify-end border-b border-border px-4 py-2">
+          <button
+            type="button"
+            onClick={clear}
+            disabled={isStreaming}
+            className="flex items-center gap-1.5 rounded-md px-2 py-1 text-xs text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-50"
+          >
+            <Eraser className="size-3.5" />
+            Clear chat
+          </button>
+        </div>
+      )}
       <div className="flex-1 overflow-y-auto px-4 py-6">
         {messages.length === 0 ? (
           <div className="flex h-full flex-col items-center justify-center gap-2 text-center text-muted-foreground">

@@ -1,7 +1,8 @@
-"""Document upload and listing."""
+"""Document upload, listing, and deletion."""
 
 from __future__ import annotations
 
+import uuid
 from typing import Annotated
 
 from fastapi import APIRouter, File, UploadFile, status
@@ -9,6 +10,7 @@ from sqlalchemy import select
 
 from app.api.deps import IngestionServiceDep, SessionDep
 from app.api.schemas import DocumentResponse
+from app.core.exceptions import NotFoundError
 from app.db.models import Document
 
 router = APIRouter(prefix="/documents", tags=["documents"])
@@ -32,3 +34,13 @@ async def upload_document(
 async def list_documents(session: SessionDep) -> list[DocumentResponse]:
     documents = await session.scalars(select(Document).order_by(Document.created_at.desc()))
     return [DocumentResponse.model_validate(d) for d in documents]
+
+
+@router.delete("/{document_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_document(document_id: uuid.UUID, session: SessionDep) -> None:
+    # passive_deletes + FK ON DELETE CASCADE remove the chunks at the DB level.
+    document = await session.get(Document, document_id)
+    if document is None:
+        raise NotFoundError(f"Document {document_id} not found.")
+    await session.delete(document)
+    await session.commit()
