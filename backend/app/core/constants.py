@@ -46,3 +46,6 @@ SUPPORTED_EXTENSIONS: Final = (".pdf", ".txt", ".md", ".markdown")
 # ── Generation ──
 # Exact phrase the model must use when the answer is not in the retrieved context.
 IDK_RESPONSE: Final = "I don't know based on the provided documents."
+
+# ── Cost ──
+TOKENS_PER_MILLION: Final = 1_000_000  # settings prices are quoted per 1M tokens

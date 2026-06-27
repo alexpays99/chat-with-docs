@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from app.core.config import Settings
+from app.core.constants import TOKENS_PER_MILLION
 
 
 @dataclass(frozen=True, slots=True)
@@ -26,7 +27,7 @@ def compute_cost(
         embedding_tokens * settings.price_embedding_per_mtok
         + llm_input_tokens * settings.price_llm_input_per_mtok
         + llm_output_tokens * settings.price_llm_output_per_mtok
-    ) / 1_000_000
+    ) / TOKENS_PER_MILLION
     return QueryCost(
         embedding_tokens=embedding_tokens,
         llm_input_tokens=llm_input_tokens,
