@@ -24,6 +24,8 @@ export function SourceCard({ source, open, onToggle, registerRef }: SourceCardPr
       <button
         type="button"
         onClick={() => onToggle(source.citation)}
+        aria-expanded={open}
+        aria-label={`Source ${source.citation}: ${filename}`}
         className="flex w-full items-start gap-2 text-left"
       >
         <span className="mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-md bg-primary/10 text-xs font-semibold text-primary">

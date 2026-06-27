@@ -71,6 +71,7 @@ export function ChatPanel({ hasDocuments }: { hasDocuments: boolean }) {
             }}
             rows={1}
             disabled={!hasDocuments}
+            aria-label="Ask a question about your documents"
             placeholder={
               hasDocuments ? "Ask a question about your documents…" : "Upload a document first…"
             }

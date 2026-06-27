@@ -39,8 +39,8 @@ export function AppHeader() {
         <p className="text-xs text-muted-foreground">Grounded answers with verifiable citations</p>
       </div>
       {status && (
-        <div className="flex items-center gap-2 text-xs text-muted-foreground">
-          <span className={cn("size-2 rounded-full", DOT[status])} />
+        <div role="status" className="flex items-center gap-2 text-xs text-muted-foreground">
+          <span aria-hidden className={cn("size-2 rounded-full", DOT[status])} />
           {LABEL[status]}
         </div>
       )}

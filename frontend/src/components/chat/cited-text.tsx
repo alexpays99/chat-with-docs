@@ -23,6 +23,7 @@ export function CitedText({ content, onCite, labelFor }: CitedTextProps) {
         key={`c-${match.index}`}
         type="button"
         title={labelFor(n)}
+        aria-label={`Source ${n}${labelFor(n) ? `: ${labelFor(n)}` : ""}`}
         onClick={() => onCite(n)}
         className="mx-0.5 cursor-pointer rounded bg-primary/10 px-1 align-baseline text-xs font-semibold text-primary hover:bg-primary/20"
       >
