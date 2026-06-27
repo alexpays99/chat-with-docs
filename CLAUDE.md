@@ -127,6 +127,28 @@ chat-with-docs/
   path triggers), not just HTTP 200.
 - Comments explain *why*, never restate *what*. Clarity over cleverness; no premature abstraction.
 
+### House style — conventions
+- **One unit per file.** One React component per file; smart container (state/data via hooks) vs.
+  dumb presentational children (props + callbacks). Used-once subcomponents stay a non-exported
+  function in the same file; shared ones get their own file. Backend: small single-responsibility
+  modules (ingestion / retrieval / generation / api).
+- **Name by role.** Files kebab-case (TS) / snake_case (Py); components PascalCase. Role suffixes:
+  `*-list`, `*-list-item`, `*-card`, `*-panel`, `*-message`.
+- **No hardcoding — colours included.** Colours only via `globals.css` `@theme` oklch tokens
+  (`bg-primary`, `text-danger`); never raw hex/`rgb()`/
+  off-system palette. Icons via `lucide-react`; spacing via Tailwind tokens (no magic px). Strings
+  stay inline for this single-language take-home (centralised copy / i18n noted as future work).
+- **Typed boundaries.** Discriminated unions for event/state shapes (SSE `ChatPayload`); typed
+  props/interfaces over loose objects; pydantic models across backend boundaries.
+- **Pattern matching** for dispatch (`switch` on discriminated unions / Python `match`).
+- **Extract shared, keep cohesive.** Pull cross-cutting concerns into their own module
+  (`lib/errors.ts`); keep cohesive code together (one API-client file) — splitting an API client by
+  resource at this scale is over-engineering.
+- **Accessibility.** Semantic labels on interactive elements (`aria-label`, `aria-expanded`,
+  `role="status"`); decorative icons `aria-hidden`.
+- **Import order** framework → third-party → internal (`@/…`), blank line between groups; enforced
+  on the backend by ruff isort.
+
 ### Testing strategy (build alongside each milestone — bounded on purpose)
 - **DO:** fast deterministic backend unit tests on logic-heavy paths (chunking boundaries/overlap/
   metadata, RRF ranking, citation validation, context-assembler token budget); a small set of
