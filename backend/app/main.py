@@ -43,7 +43,7 @@ def _build_lifespan(
         try:
             yield
         finally:
-            # Dispose the pool so connections close cleanly on shutdown.
+            # engine.dispose() closes the pooled DB connections; without it they leak on reload.
             await engine.dispose()
             logger.info("app_shutdown")
 

@@ -59,7 +59,7 @@ class Settings(BaseSettings):
     # ── Retrieval ──
     retrieval_top_k: int = 20  # candidates per retriever before fusion
     rrf_k: int = 60  # Reciprocal Rank Fusion constant
-    context_max_tokens: int = 2000  # token budget for the assembled context
+    context_max_tokens: int = 2000
 
     # ── Generation ──
     llm_max_tokens: int = 1024
