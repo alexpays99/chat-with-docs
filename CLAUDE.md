@@ -28,22 +28,22 @@ and one-command setup.
 
 ## 2. Locked stack (do NOT substitute)
 
-| Layer | Choice |
-|---|---|
-| Frontend | Next.js 15 (App Router) + TypeScript (`strict`) + Tailwind + shadcn/ui |
-| Backend | FastAPI (Python 3.12), fully async |
-| Vector DB | pgvector (Postgres 16, HNSW index) |
-| Keyword search | Postgres full-text search (`tsvector`, GIN index) |
-| Embeddings | OpenAI `text-embedding-3-small` (1536-dim) |
-| LLM | Anthropic Claude (Sonnet) via streaming |
-| Orchestration | Thin custom code — **NO heavy LangChain** |
-| Chunking | Recursive + structure-aware; 512 tokens / 50 overlap baseline (configurable) |
-| Retrieval | **Hybrid**: pgvector cosine + Postgres FTS, fused with Reciprocal Rank Fusion (RRF) |
-| Prompts | Versioned, typed templates in a dedicated `prompts/` module (never inlined) |
-| Containers | docker compose: `web`, `api`, `postgres` (pgvector). One `docker compose up`. |
-| Tests | pytest (backend), focused on retrieval / ingestion / citation logic |
-| Observability | structlog (JSON), request tracing, per-query latency + cost-per-query |
-| Evals | Custom lightweight harness, 15–20 golden Q&A, results table |
+| Layer          | Choice                                                                              |
+| -------------- | ----------------------------------------------------------------------------------- |
+| Frontend       | Next.js 15 (App Router) + TypeScript (`strict`) + Tailwind + shadcn/ui              |
+| Backend        | FastAPI (Python 3.12), fully async                                                  |
+| Vector DB      | pgvector (Postgres 16, HNSW index)                                                  |
+| Keyword search | Postgres full-text search (`tsvector`, GIN index)                                   |
+| Embeddings     | OpenAI `text-embedding-3-small` (1536-dim)                                          |
+| LLM            | Anthropic Claude (Sonnet) via streaming                                             |
+| Orchestration  | Thin custom code — **NO heavy LangChain**                                           |
+| Chunking       | Recursive + structure-aware; 512 tokens / 50 overlap baseline (configurable)        |
+| Retrieval      | **Hybrid**: pgvector cosine + Postgres FTS, fused with Reciprocal Rank Fusion (RRF) |
+| Prompts        | Versioned, typed templates in a dedicated `prompts/` module (never inlined)         |
+| Containers     | docker compose: `web`, `api`, `postgres` (pgvector). One `docker compose up`.       |
+| Tests          | pytest (backend), focused on retrieval / ingestion / citation logic                 |
+| Observability  | structlog (JSON), request tracing, per-query latency + cost-per-query               |
+| Evals          | Custom lightweight harness, 15–20 golden Q&A, results table                         |
 
 ### Confirmed build decisions (resolved with the author)
 - **Persistence:** SQLAlchemy 2.0 (async, typed ORM over `asyncpg`) + **Alembic** migrations.

@@ -29,10 +29,10 @@ The API container applies database migrations on startup, then serves.
 
 Only the two provider keys are required; everything else has a default (see `.env.example`).
 
-| Variable | Purpose |
-|---|---|
-| `OPENAI_API_KEY` | Embeddings (`text-embedding-3-small`) — needed for ingestion and vector search |
-| `ANTHROPIC_API_KEY` | Generation (`claude-sonnet-4-6`) — needed for chat answers |
+| Variable            | Purpose                                                                        |
+| ------------------- | ------------------------------------------------------------------------------ |
+| `OPENAI_API_KEY`    | Embeddings (`text-embedding-3-small`) — needed for ingestion and vector search |
+| `ANTHROPIC_API_KEY` | Generation (`claude-sonnet-4-6`) — needed for chat answers                     |
 
 ### Seeding documents
 
@@ -138,18 +138,18 @@ Factual checklist of what this take-home does **not** include and would need for
 
 Options considered and the final choice for each. (Reasoning is mine to add.)
 
-| Decision | Options considered | Chosen |
-|---|---|---|
-| LLM | Anthropic Claude, OpenAI GPT, open models (Llama / Mistral) | Anthropic Claude `claude-sonnet-4-6`, streaming <!-- TODO(Alex): why --> |
-| Embedding model | OpenAI `text-embedding-3-small` / `-3-large`, open (BGE / E5) | OpenAI `text-embedding-3-small` (1536-dim) <!-- TODO(Alex): why --> |
-| Vector store | pgvector, dedicated DB (Pinecone / Weaviate / Qdrant), FAISS | pgvector (Postgres 16, HNSW) <!-- TODO(Alex): why --> |
-| Keyword search | Postgres full-text search, Elasticsearch / OpenSearch, external BM25 | Postgres FTS (`tsvector` + GIN) <!-- TODO(Alex): why --> |
-| Orchestration | LangChain / LlamaIndex, thin custom code | Thin custom code (no heavy framework) <!-- TODO(Alex): why --> |
-| Chunking | fixed-size, recursive structure-aware, semantic | Recursive + structure-aware, token-based (512 / 50 overlap, configurable) <!-- TODO(Alex): why --> |
-| Retrieval | vector-only, keyword-only, hybrid + fusion, + reranker | Hybrid (vector + FTS) fused with Reciprocal Rank Fusion <!-- TODO(Alex): why --> |
-| Prompt / context mgmt | inline prompt strings, versioned typed templates | Versioned typed templates in `prompts/` <!-- TODO(Alex): why --> |
-| Guardrails | none, strict grounding + abstention + citation validation | Strict grounding, exact "I don't know", post-generation citation validation <!-- TODO(Alex): why --> |
-| Observability | none, logs only, logs + tracing + cost | structlog JSON + request tracing + per-query cost <!-- TODO(Alex): why --> |
+| Decision              | Options considered                                                   | Chosen                                                                                               |
+| --------------------- | -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| LLM                   | Anthropic Claude, OpenAI GPT, open models (Llama / Mistral)          | Anthropic Claude `claude-sonnet-4-6`, streaming <!-- TODO(Alex): why -->                             |
+| Embedding model       | OpenAI `text-embedding-3-small` / `-3-large`, open (BGE / E5)        | OpenAI `text-embedding-3-small` (1536-dim) <!-- TODO(Alex): why -->                                  |
+| Vector store          | pgvector, dedicated DB (Pinecone / Weaviate / Qdrant), FAISS         | pgvector (Postgres 16, HNSW) <!-- TODO(Alex): why -->                                                |
+| Keyword search        | Postgres full-text search, Elasticsearch / OpenSearch, external BM25 | Postgres FTS (`tsvector` + GIN) <!-- TODO(Alex): why -->                                             |
+| Orchestration         | LangChain / LlamaIndex, thin custom code                             | Thin custom code (no heavy framework) <!-- TODO(Alex): why -->                                       |
+| Chunking              | fixed-size, recursive structure-aware, semantic                      | Recursive + structure-aware, token-based (512 / 50 overlap, configurable) <!-- TODO(Alex): why -->   |
+| Retrieval             | vector-only, keyword-only, hybrid + fusion, + reranker               | Hybrid (vector + FTS) fused with Reciprocal Rank Fusion <!-- TODO(Alex): why -->                     |
+| Prompt / context mgmt | inline prompt strings, versioned typed templates                     | Versioned typed templates in `prompts/` <!-- TODO(Alex): why -->                                     |
+| Guardrails            | none, strict grounding + abstention + citation validation            | Strict grounding, exact "I don't know", post-generation citation validation <!-- TODO(Alex): why --> |
+| Observability         | none, logs only, logs + tracing + cost                               | structlog JSON + request tracing + per-query cost <!-- TODO(Alex): why -->                           |
 
 ---
 
