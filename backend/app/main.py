@@ -53,7 +53,7 @@ def _build_lifespan(
 def create_app(settings: Settings | None = None) -> FastAPI:
     """Build and configure the FastAPI application."""
     settings = settings or get_settings()
-    configure_logging(settings.log_level)
+    configure_logging(settings.log_level, json_logs=settings.is_production)
 
     app = FastAPI(
         title=API_TITLE,
