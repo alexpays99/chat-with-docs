@@ -3,7 +3,7 @@
 Requires the stack up and OPENAI_API_KEY / ANTHROPIC_API_KEY configured (this makes real
 API calls). Run from backend/:
 
-    API_URL=http://localhost:8000 uv run python evals/harness.py
+    API_URL=http://localhost:8000 uv run python -m evals.harness
 """
 
 from __future__ import annotations

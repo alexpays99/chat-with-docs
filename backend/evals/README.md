@@ -19,7 +19,7 @@ docker compose up -d
 # seed the eval corpus (6 documents the golden set is keyed to)
 SEED_DIR="$(pwd)/evals/corpus" API_URL=http://localhost:8000 uv run python scripts/seed.py
 # run the 22-item golden set
-API_URL=http://localhost:8000 uv run python evals/harness.py
+API_URL=http://localhost:8000 uv run python -m evals.harness
 ```
 
 It prints a results table and writes `evals/results.md`.
