@@ -4,7 +4,8 @@ import { useRef, useState } from "react";
 import { UploadCloud } from "lucide-react";
 
 import { UploadQueue, type UploadItem } from "@/components/upload/upload-queue";
-import { ApiError, uploadDocument } from "@/lib/api";
+import { uploadDocument } from "@/lib/api";
+import { ApiError } from "@/lib/errors";
 import { cn } from "@/lib/utils";
 
 const ACCEPT = ".pdf,.txt,.md,.markdown";

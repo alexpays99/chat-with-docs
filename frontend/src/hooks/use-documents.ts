@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 
-import { ApiError, listDocuments } from "@/lib/api";
+import { listDocuments } from "@/lib/api";
+import { ApiError } from "@/lib/errors";
 import type { DocumentResponse } from "@/types/api";
 
 type LoadState = "loading" | "error" | "ready";

@@ -1,16 +1,7 @@
 import { config } from "@/lib/config";
+import { ApiError } from "@/lib/errors";
 import type { ChatPayload, DocumentResponse, Source } from "@/types/api";
 import type { HealthResponse } from "@/types/health";
-
-export class ApiError extends Error {
-  readonly status?: number;
-
-  constructor(message: string, status?: number) {
-    super(message);
-    this.name = "ApiError";
-    this.status = status;
-  }
-}
 
 async function errorMessage(response: Response, fallback: string): Promise<string> {
   try {
