@@ -3,7 +3,6 @@ import { CheckCircle2, Info, ShieldQuestion } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import type { ChatMessage } from "@/types/chat";
 
-/** Trust line under the answer: how many sources it cites, plus any unverifiable citations. */
 export function GroundingNote({ message }: { message: ChatMessage }) {
   if (message.status !== "done") return null;
   const invalid = message.invalidCitations ?? [];

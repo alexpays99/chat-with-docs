@@ -23,9 +23,7 @@ export function AssistantMessage({ message }: { message: ChatMessage }) {
 
   const labels = new Map(message.sources.map((s) => [s.citation, sourceLabel(s)]));
 
-  // Once answered, show only the sources the answer actually cited, so the "Grounded in N
-  // sources" count, the cards below, and the inline [n] markers all agree. While streaming
-  // (no citations yet) show every retrieved passage as a live preview.
+  // Once answered, show only cited sources so the count, cards, and [n] markers agree.
   const cited = new Set(message.validCitations ?? []);
   const sources =
     message.status === "done" && message.validCitations !== undefined
@@ -41,7 +39,6 @@ export function AssistantMessage({ message }: { message: ChatMessage }) {
     });
   }
 
-  // Clicking [n] in the answer: expand that source and scroll it into view.
   function reveal(citation: number) {
     setExpanded((prev) => new Set(prev).add(citation));
     refs.current.get(citation)?.scrollIntoView({ behavior: "smooth", block: "nearest" });

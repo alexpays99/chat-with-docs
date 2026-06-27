@@ -20,7 +20,6 @@ const badgeVariants = cva(
 export type BadgeProps = React.HTMLAttributes<HTMLSpanElement> &
   VariantProps<typeof badgeVariants>;
 
-/** Small status pill; variant maps to the calm/success/danger token set. */
 export function Badge({ className, variant, ...props }: BadgeProps) {
   return <span className={cn(badgeVariants({ variant }), className)} {...props} />;
 }

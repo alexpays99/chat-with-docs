@@ -2,7 +2,6 @@ import { config } from "@/lib/config";
 import type { ChatPayload, DocumentResponse, Source } from "@/types/api";
 import type { HealthResponse } from "@/types/health";
 
-/** Error type for all API client calls, carrying an optional HTTP status. */
 export class ApiError extends Error {
   readonly status?: number;
 
@@ -98,7 +97,6 @@ export interface ChatHandlers {
   onError: (message: string) => void;
 }
 
-/** Stream a grounded answer, dispatching parsed SSE events to the handlers. */
 export async function streamChat(
   query: string,
   handlers: ChatHandlers,

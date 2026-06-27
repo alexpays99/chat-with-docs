@@ -1,5 +1,4 @@
-// Single typed source of runtime configuration, read once from the environment —
-// the rest of the app reads `config`, never `process.env` directly.
+// Single typed config source — the app reads `config`, never `process.env` directly.
 
 export interface AppConfig {
   apiBaseUrl: string;

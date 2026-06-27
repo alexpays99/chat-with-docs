@@ -8,7 +8,6 @@ interface CitedTextProps {
   labelFor: (n: number) => string | undefined;
 }
 
-/** Answer text with inline [n] markers turned into clickable pills (tooltip = source label). */
 export function CitedText({ content, onCite, labelFor }: CitedTextProps) {
   const nodes: React.ReactNode[] = [];
   let last = 0;
