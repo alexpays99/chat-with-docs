@@ -3,21 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 import { streamChat } from "@/lib/api";
-import type { Source } from "@/types/api";
-
-export type MessageStatus = "streaming" | "done" | "error";
-
-export interface ChatMessage {
-  id: string;
-  role: "user" | "assistant";
-  content: string;
-  sources: Source[];
-  status: MessageStatus;
-  grounded?: boolean;
-  validCitations?: number[];
-  invalidCitations?: number[];
-  error?: string;
-}
+import type { ChatMessage } from "@/types/chat";
 
 const STORAGE_KEY = "chat-with-docs:messages";
 

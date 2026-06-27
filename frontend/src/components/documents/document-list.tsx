@@ -1,54 +1,20 @@
 "use client";
 
 import { useState } from "react";
-import { AlertTriangle, FileText, Loader2, Trash2 } from "lucide-react";
+import { AlertTriangle, Loader2 } from "lucide-react";
 
-import { Badge } from "@/components/ui/badge";
+import { DocumentListItem } from "@/components/documents/document-list-item";
 import { deleteDocument } from "@/lib/api";
-import type { DocumentResponse, DocumentStatus } from "@/types/api";
+import type { DocumentResponse } from "@/types/api";
 
-const STATUS_VARIANT: Record<DocumentStatus, "success" | "muted" | "danger"> = {
-  ready: "success",
-  processing: "muted",
-  failed: "danger",
-};
-
-interface RowProps {
-  document: DocumentResponse;
-  deleting: boolean;
-  onDelete: (id: string) => void;
-}
-
-function DocumentRow({ document, deleting, onDelete }: RowProps) {
-  return (
-    <li className="flex items-center gap-2.5 rounded-lg border border-border bg-card px-3 py-2.5">
-      <FileText className="size-4 shrink-0 text-muted-foreground" />
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium">{document.filename}</p>
-        <p className="text-xs text-muted-foreground">{document.chunk_count} chunks</p>
-      </div>
-      <Badge variant={STATUS_VARIANT[document.status]}>{document.status}</Badge>
-      <button
-        type="button"
-        onClick={() => onDelete(document.id)}
-        disabled={deleting}
-        aria-label={`Delete ${document.filename}`}
-        className="shrink-0 rounded p-1 text-muted-foreground hover:bg-muted hover:text-danger disabled:opacity-50"
-      >
-        {deleting ? <Loader2 className="size-4 animate-spin" /> : <Trash2 className="size-4" />}
-      </button>
-    </li>
-  );
-}
-
-interface Props {
+interface DocumentListProps {
   documents: DocumentResponse[];
   state: "loading" | "error" | "ready";
   error: string | null;
   onChanged: () => void;
 }
 
-export function DocumentList({ documents, state, error, onChanged }: Props) {
+export function DocumentList({ documents, state, error, onChanged }: DocumentListProps) {
   const [deleting, setDeleting] = useState<Set<string>>(new Set());
 
   async function handleDelete(id: string) {
@@ -93,7 +59,7 @@ export function DocumentList({ documents, state, error, onChanged }: Props) {
   return (
     <ul className="flex flex-col gap-2">
       {documents.map((document) => (
-        <DocumentRow
+        <DocumentListItem
           key={document.id}
           document={document}
           deleting={deleting.has(document.id)}
