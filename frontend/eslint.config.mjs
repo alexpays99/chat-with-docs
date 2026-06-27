@@ -10,6 +10,12 @@ const compat = new FlatCompat({ baseDirectory: __dirname });
 
 const eslintConfig = [
   ...compat.extends("next/core-web-vitals", "next/typescript"),
+  {
+    rules: {
+      // No stray debug logging in shipped code; allow deliberate warnings/errors.
+      "no-console": ["error", { allow: ["warn", "error"] }],
+    },
+  },
   { ignores: [".next/**", "node_modules/**"] },
 ];
 

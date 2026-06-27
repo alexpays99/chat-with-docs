@@ -54,12 +54,16 @@ select = [
     "SIM",      # flake8-simplify
     "C4",       # flake8-comprehensions
     "ASYNC",    # flake8-async (catch blocking calls in async paths)
+    "T20",      # flake8-print (no print/pprint in app code)
     "RUF",      # ruff-specific
 ]
 
 [tool.ruff.lint.per-file-ignores]
 # Alembic migration scaffolding is generated; relax import/format rules there.
 "app/db/migrations/*" = ["E501", "I001"]
+# Hand-run tools may print to the console.
+"scripts/*" = ["T20"]
+"evals/*" = ["T20"]
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Type checking
