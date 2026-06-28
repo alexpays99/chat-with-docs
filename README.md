@@ -4,7 +4,9 @@ A retrieval-augmented (RAG) application for a healthcare context: upload documen
 with them and get answers **grounded in those documents, with inline citations** — and an honest
 "I don't know" when the answer isn't in the corpus.
 
-<!-- TODO(Alex): one-paragraph personal intro / framing in your own words -->
+I wanted a focused, well-built RAG system, not one full of features. The client is in healthcare,
+so I built everything around one idea: the assistant answers only from the given documents,
+shows where each claim comes from, and says "I don't know" instead of guessing proper answers. The stack, the retrieval, and the guardrails all follow from that. It runs end to end with one `docker compose up`.
 
 ---
 
@@ -18,8 +20,8 @@ cp .env.example .env          # then set OPENAI_API_KEY and ANTHROPIC_API_KEY in
 docker compose up --build     # web :3000 · api :8000 · postgres :5432
 ```
 
-- **Web app:** http://localhost:3000
-- **API:** http://localhost:8000 (OpenAPI docs at `/docs`)
+- **Web app:** <http://localhost:3000>
+- **API:** <http://localhost:8000> (OpenAPI docs at `/docs`)
 - **Health:** `curl localhost:8000/health` → `{"status":"healthy","database":"ok","pgvector":"ok"}`
 - **Teardown:** `docker compose down -v` (also wipes the database volume)
 
@@ -38,6 +40,7 @@ Only the two provider keys are required; everything else has a default (see `.en
 
 - **Via the UI:** open the web app and drag-drop PDF / TXT / Markdown files.
 - **Via the script** (requires [uv](https://docs.astral.sh/uv/) locally): with the stack up,
+
   ```bash
   cd backend
   SEED_DIR="$(pwd)/evals/corpus" API_URL=http://localhost:8000 uv run python scripts/seed.py
@@ -130,42 +133,98 @@ Factual checklist of what this take-home does **not** include and would need for
   (size/type limits at the edge, malware scanning).
 - **Cost & quality** — cost budgets/alerts per provider; eval gating in the deploy pipeline.
 
-<!-- TODO(Alex): prose -->
+**Notes.** I built the app so this step is cheap, not so it is done now. The API is **stateless**
+(all state is in Postgres), so scaling it behind a load balancer is a deploy change, not a code
+change. Documents, vectors, and keyword search all live in one Postgres, so the production path is
+just move to managed Postgres with pgvector, not adding a second database. For a much bigger
+corpus I would look at a dedicated vector DB again. Secrets are already env-only and scoped to the
+API, so swapping `.env` for a managed secrets manager is mostly wiring. The first thing I would move
+off the request path is heavy ingestion, into a background worker — a Postgres-backed queue (keeping
+the single-datastore design) or SQS on AWS, with an async worker (`arq`) or Celery on top. After
+that come auth/multi-tenancy and rate limiting, which a real healthcare deployment has to have.
 
 ---
 
 ## 4. RAG / LLM approach & decisions
 
-Options considered and the final choice for each. (Reasoning is mine to add.)
+Options considered and the final choice for each, with the reasoning behind it.
 
-| Decision              | Options considered                                                   | Chosen                                                                                               |
-| --------------------- | -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| LLM                   | Anthropic Claude, OpenAI GPT, open models (Llama / Mistral)          | Anthropic Claude `claude-sonnet-4-6`, streaming <!-- TODO(Alex): why -->                             |
-| Embedding model       | OpenAI `text-embedding-3-small` / `-3-large`, open (BGE / E5)        | OpenAI `text-embedding-3-small` (1536-dim) <!-- TODO(Alex): why -->                                  |
-| Vector store          | pgvector, dedicated DB (Pinecone / Weaviate / Qdrant), FAISS         | pgvector (Postgres 16, HNSW) <!-- TODO(Alex): why -->                                                |
-| Keyword search        | Postgres full-text search, Elasticsearch / OpenSearch, external BM25 | Postgres FTS (`tsvector` + GIN) <!-- TODO(Alex): why -->                                             |
-| Orchestration         | LangChain / LlamaIndex, thin custom code                             | Thin custom code (no heavy framework) <!-- TODO(Alex): why -->                                       |
-| Chunking              | fixed-size, recursive structure-aware, semantic                      | Recursive + structure-aware, token-based (512 / 50 overlap, configurable) <!-- TODO(Alex): why -->   |
-| Retrieval             | vector-only, keyword-only, hybrid + fusion, + reranker               | Hybrid (vector + FTS) fused with Reciprocal Rank Fusion <!-- TODO(Alex): why -->                     |
-| Prompt / context mgmt | inline prompt strings, versioned typed templates                     | Versioned typed templates in `prompts/` <!-- TODO(Alex): why -->                                     |
-| Guardrails            | none, strict grounding + abstention + citation validation            | Strict grounding, exact "I don't know", post-generation citation validation <!-- TODO(Alex): why --> |
-| Observability         | none, logs only, logs + tracing + cost                               | structlog JSON + request tracing + per-query cost <!-- TODO(Alex): why -->                           |
+| Decision              | Options considered                                                   | Chosen                                                                          |
+| --------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| LLM                   | Anthropic Claude, OpenAI GPT, open models (Llama / Mistral)          | **Anthropic Claude `claude-sonnet-4-6`, streaming**                             |
+| Embedding model       | OpenAI `text-embedding-3-small` / `-3-large`, open (BGE / E5)        | **OpenAI `text-embedding-3-small` (1536-dim)**                                  |
+| Vector store          | pgvector, dedicated DB (Pinecone / Weaviate / Qdrant), FAISS         | **pgvector (Postgres 16, HNSW)**                                                |
+| Keyword search        | Postgres full-text search, Elasticsearch / OpenSearch, external BM25 | **Postgres FTS (`tsvector` + GIN)**                                             |
+| Orchestration         | LangChain / LlamaIndex, thin custom code                             | **Thin custom code (no heavy framework)**                                       |
+| Chunking              | fixed-size, recursive structure-aware, semantic                      | **Recursive + structure-aware, token-based (512 / 50 overlap, configurable)**   |
+| Retrieval             | vector-only, keyword-only, hybrid + fusion, + reranker               | **Hybrid (vector + FTS) fused with Reciprocal Rank Fusion**                     |
+| Prompt / context mgmt | inline prompt strings, versioned typed templates                     | **Versioned typed templates in `prompts/`**                                     |
+| Guardrails            | none, strict grounding + abstention + citation validation            | **Strict grounding, exact "I don't know", post-generation citation validation** |
+| Observability         | none, logs only, logs + tracing + cost                               | **structlog JSON + request tracing + per-query cost**                           |
+
+**Reasoning**
+
+- **LLM — Claude Sonnet (streaming).** What mattered most was how well the model follows the
+  grounding rules: answer only from the given context, and say "I don't know" otherwise. In
+  healthcare, an honest "I don't know" is better than a smooth guess, and Claude kept that rule well
+  in my tests. Streaming is for UX: the user sees the answer appear instead of waiting.
+- **Embedding — `text-embedding-3-small` (1536-dim).** Cheap, fast, and good enough for this corpus.
+  `-large` costs more but gives no real gain here. For a real healthcare product I'd test a
+  self-hosted model (e.g. BGE) so document content never leaves the environment.
+- **Vector store — pgvector.** Vectors, full-text, metadata, and relational links all live in one
+  Postgres. Fewer moving parts, transactional consistency, and hybrid retrieval runs in one database
+  with no separate vector service. A dedicated vector DB would be too much at this scale; I'd look at
+  one only at millions of vectors.
+- **Keyword search — Postgres FTS.** Postgres is already here, so its built-in full-text search gives
+  the keyword channel with no new dependency. Elasticsearch would mean running a separate cluster for
+  something Postgres already does; I'd use it only on a much bigger corpus.
+- **Orchestration — thin custom code.** For a simple pipeline (chunk > embed > retrieve > generate),
+  a heavy framework like LangChain adds layers that get in the way of controlling the prompt and
+  context, and pulls in dependencies I don't need. Writing it myself keeps full control and keeps the
+  code easy to read. Knowing when not to add a framework is part of the job.
+- **Chunking — recursive, structure-aware, 512/50.** Chunking quality matters more for retrieval than
+  the embedding model. Recursive splitting follows the document structure (paragraphs, headings)
+  instead of cutting mid-sentence. 512 tokens with 50 overlap is a good baseline and is configurable.
+- **Retrieval — hybrid + RRF.** Pure vector search misses exact matches like drug names, dosages, and
+  NDC codes, which matter a lot on medical labels. The keyword channel catches those; the vector
+  channel catches meaning and paraphrase. Reciprocal Rank Fusion (RRF) merges the two rankings with no
+  training. Hybrid fits this kind of document set best.
+- **Prompt / context — versioned typed templates.** Prompts live in their own module, not inline in
+  the logic, so I can version them and change them without touching the pipeline. It is the same
+  no-hardcoding rule, applied to prompts.
+- **Guardrails — strict grounding + abstention + citation validation.** This is the core of trust for
+  a healthcare assistant: answer only when the context supports it, otherwise say "I don't know," and
+  after generation check that every `[n]` citation really exists in the given context. A made-up
+  dosage is dangerous, so saying "I don't know" is a feature, not a failure.
+- **Observability — structlog + tracing + cost.** Structured JSON logs with a `request_id` on every
+  line, latency, and a per-query cost (tokens × configurable price constants). Healthcare needs an
+  audit trail, and per-query cost keeps spend visible.
 
 ---
 
 ## 5. Key technical decisions
 
-<!-- TODO(Alex): reasoning for each bullet -->
-
-- Modular-monolith monorepo; frontend and backend as separate containers.
-- Single Postgres for documents, vectors (pgvector/HNSW), and keyword search (FTS/GIN).
-- SQLAlchemy 2.0 async + Alembic; Alembic owns all DDL including the vector and FTS indexes.
-- uv for Python packaging; committed lockfiles for reproducibility.
-- Hybrid retrieval fused with RRF computed in Python (vs. a single SQL CTE).
-- Server-Sent Events for streaming chat (vs. WebSockets).
-- Cost-per-query + request tracing via structured logging.
-- Graceful degradation: retrieval falls back to keyword-only when no embedding key is configured.
-- Single-turn grounded Q&A (retrieval per question).
+- **Modular-monolith monorepo; frontend and backend as separate containers.** One repo and one
+  `docker compose up` for the reviewer, with clean module boundaries inside. Splitting into separate
+  services or repos only pays off with several teams and independent deploys. At this size it would
+  just be extra complexity.
+- **Single Postgres for documents, vectors (pgvector/HNSW), and keyword search (FTS/GIN).** One source
+  of truth, transactional consistency, simpler backup/audit (part of  §4 for the full reasoning).
+- **SQLAlchemy 2.0 async + Alembic; Alembic owns all DDL including the vector and FTS indexes.**
+  Versioned migrations (including the HNSW and GIN index DDL), typed for mypy, and standard enough
+  that another engineer can follow them. I chose this over raw asyncpg for the migrations and
+  readability.
+- **uv for Python packaging; committed lockfile.** Deterministic, reproducible installs and good Docker
+  layer caching, so the reviewer gets exactly my dependency versions.
+- **Hybrid retrieval fused with RRF computed in Python (vs. a single SQL CTE).** Clearer and easier
+  to unit-test than one big SQL statement; the fusion logic has tests.
+- **Server-Sent Events for streaming chat (vs. WebSockets).** Simpler than WebSockets, and a one-way
+  token stream is exactly what a chat response needs.
+- **Cost-per-query + request tracing via structured logging.** Audit trail and budget visibility (part of §4).
+- **Graceful degradation.** With no embedding key configured, retrieval falls back to keyword-only
+  instead of failing, so a partially-configured stack still runs.
+- **Single-turn grounded Q&A (retrieval per question).** Each question retrieves fresh context;
+  multi-turn chat memory is left out on purpose (part of §6).
 
 ---
 
@@ -185,57 +244,112 @@ Options considered and the final choice for each. (Reasoning is mine to add.)
   `.env.example`. Backend secrets are scoped to the API service and never reach the frontend bundle.
 - Configurable retries + timeouts on external provider clients; `pool_pre_ping` on the DB engine.
 - Structured logging (structlog JSON), per-request tracing (`X-Request-ID`), per-query cost.
-- Self-documenting code via naming + types; comments reserved for the *why*; docstrings on public
+- Self-documenting code via naming + types; comments reserved for the _why_; docstrings on public
   APIs; no dead code or restate-comments.
 - Tests on the logic that can break (chunking, RRF, context assembler, citation validation, cost,
   config, loaders, embedding batching, prompt rendering, chat orchestration, eval scoring) +
   Postgres integration tests (vector / keyword / hybrid). External APIs mocked; one command (`pytest`).
 - Eval harness with a golden set and a results table.
+- An API-level scenario script (`scripts/scenario_check.py`) that runs real and adversarial questions
+  against the live `/chat/stream` endpoint and asserts grounding vs. abstention.
 - GitHub Actions CI (backend + frontend).
 
 **Skipped (deliberately)**
 
-<!-- TODO(Alex): why skipped -->
-
-- Full browser end-to-end tests (Playwright / Cypress) — the first thing I'd add for production.
-- Exhaustive frontend component test suites.
-- Auth / multi-tenancy.
-- GraphRAG / knowledge graphs; Corrective-RAG (CRAG) graders; reranker cross-encoder.
-- Query rewriting / decomposition / routing; semantic caching; multimodal RAG; multi-agent orchestration.
-- Multi-turn chat memory.
-- Async/queued ingestion; a deploy stage / IaC.
+- **Full browser end-to-end tests (Playwright / Cypress)** — the correctness risk is in the backend,
+  which is covered by unit + Postgres integration tests; the full UI flow is checked by hand and by the
+  scenario script. Browser e2e is the first thing I'd add for production, but it is not the most useful
+  test here.
+- **Exhaustive frontend component test suites** — too much for a thin, 3-feature UI; I'd add them as the
+  UI grows.
+- **Auth / multi-tenancy** — out of scope for the take-home, flagged as needed for production.
+- **GraphRAG / knowledge graphs; Corrective-RAG (CRAG) graders; reranker cross-encoder** — over-engineering
+  for this brief; hybrid retrieval + RRF is enough and much simpler to reason about. I'd add a reranker or
+  CRAG first if eval numbers showed retrieval was the bottleneck.
+- **Query rewriting / decomposition / routing; semantic caching; multimodal RAG; multi-agent orchestration**
+  — none are needed to answer single-document medical questions well; each would add complexity with no
+  payoff at this size.
+- **Multi-turn chat memory** — single-turn grounded Q&A is enough here; conversation memory is a clear
+  next step, not a gap.
+- **Async/queued ingestion; a deploy stage / IaC** — production concerns documented in §3.
 
 ---
 
 ## 7. How I used AI tools
 
-Facts of the workflow (my own commentary to follow):
+I used the AI coding assistant as a fast implementer working from a spec I owned, and I reviewed at
+every boundary. It does not design or decide on its own.
 
-<!-- TODO(Alex): my do's & don'ts, what made it repeatable -->
+**What worked**
 
-- A structured `CLAUDE.md` as persistent project memory (locked stack, repo layout, code-quality bar,
-  workflow rules), re-read before each milestone.
-- A milestone-gated prompt: build one milestone, stop, review, then an explicit "go".
-- Review discipline: on real trade-offs, two options + a recommendation were surfaced for me to choose
+- A structured `CLAUDE.md` as the source of truth (locked stack, repo layout, code-quality bar, workflow
+  rules), re-read by the agent before every milestone — this is what kept the work repeatable and stopped
+  it from drifting.
+- Milestone gates: build one milestone, stop, I review, then an explicit "go."
+- On every real trade-off the agent surfaced two options + a recommendation, and I made the call
   (persistence layer, Python packaging, PDF library, embeddings/tokenizer, LLM-provider fallback).
-- Used the `claude-api` reference skill (a bounded lookup) to get the Anthropic async streaming SDK
-  usage correct, rather than guessing it.
-- The core frontend/backend was built sequentially (shared HTTP/JSON contract), not split across
-  parallel sub-agents. Bounded sub-agent candidates noted for later: gathering real public seed
-  documents and expanding the eval golden set.
-- Several bugs were caught only by running the stack (CORS list-parsing on startup, blank-key parsing),
-  not by static checks.
+- Lint / type-check / tests as a hard barrier the work had to pass.
+- The agent drafts, I review every Q&A and decision — I don't accept output I can't explain.
+- Commit per milestone.
+- Used **Context7 MCP** to pull current SDK documentation (Anthropic async streaming) instead of relying
+  on the model's possibly-stale memory.
+- Wrote an end-to-end scenario script over `/chat/stream` to run real + adversarial questions before
+  submission, and verified the cited passages actually exist via `/search` rather than trusting the
+  model's answer.
+
+**What I avoided**
+
+- Don't let the agent add libraries or abstractions without asking.
+- Don't accept LLM-written README prose — the reasoning here is in my own voice.
+- Don't burn API cost / rate limits — external APIs are mocked with fakes in tests.
+- Don't split the core build across parallel sub-agents — the frontend and backend share an evolving
+  HTTP/JSON contract and would drift; I built the core sequentially. Bounded sub-agent tasks (gathering
+  public seed docs, expanding the eval golden set) are where parallel agents fit, with my review.
+
+**Repeatability / maintainability:** typed config and zero hardcoding (including UI colors via tokens),
+versioned prompts, and tests acting as a contract.
 
 ---
 
 ## 8. What I'd do differently with more time
 
-<!-- TODO(Alex): entirely my prose -->
+- **Harden the prompt-injection surface.** This is the one I'd do first: a RAG system answers from
+  user-supplied documents, so a malicious instruction hidden in an uploaded file is a real attack. I'd
+  add input sanitisation, clear instruction/data separation in the prompt, and tests that try to make a
+  document override the grounding rules — plus a dependency/SAST scan.
+- **End-to-end error handling.** Typed error boundaries on the frontend and a more detailed API error
+  type, so failures show up predictably instead of as generic 500s.
+- **Result/Either-typed service errors** instead of exceptions used for control flow, for more
+  predictable errors in the service layer.
+- **Browser e2e (e.g. Playwright)** on the upload > ask > cited-answer flow, currently out of scope and
+  covered by backend unit/integration tests.
+- **A larger, harder eval set.** The current golden set passes, but the retrieval hit-rate is partly
+  down to the small corpus; I'd add multi-hop questions, close-but-wrong distractors, and LLM-graded
+  relevance so the numbers measure ranking quality, not corpus size.
+- **Centralised, i18n-ready UI copy** on a real/larger product; kept inline here to avoid over-engineering
+  a single-language take-home.
+- **Grow into feature-first frontend structure** as functionality and team size increase.
 
 ---
 
 ## 9. Screenshots / video
 
-<!-- TODO(Alex): add screenshots/GIF of upload → chat → citation-click; place images in docs/screenshots/ -->
+![Grounded answer with inline citations and a "Grounded in N sources" badge](docs/screenshots/grounded-answer.png)
 
-- `docs/screenshots/` — _(placeholder; add images here)_
+_Grounded answer with clickable `[n]` citations; each cited source is listed below the answer._
+
+![Honest abstention on an out-of-corpus question](docs/screenshots/abstain.png)
+
+_Honest abstention: when the documents don't support an answer, it replies "I don't know" with a "Not grounded in your documents" badge instead of guessing._
+
+![Retrieved sources under the answer](docs/screenshots/answer-sources.png)
+
+_The sources behind an answer (filename · page), expandable to the source text._
+
+![Documents sidebar and chat](docs/screenshots/documents.png)
+
+_Two-pane layout: uploaded documents on the left, grounded chat on the right._
+
+![Drag-and-drop upload with per-file progress](docs/screenshots/upload.png)
+
+_Drag-and-drop upload with per-file progress and status._
