@@ -7,6 +7,8 @@ from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.db.models import DocumentStatus
+
 
 class DocumentResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -15,7 +17,7 @@ class DocumentResponse(BaseModel):
     filename: str
     content_type: str
     byte_size: int
-    status: str
+    status: DocumentStatus
     chunk_count: int
     created_at: datetime
 
