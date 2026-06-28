@@ -21,7 +21,9 @@ def test_cors_origins_split_from_csv() -> None:
 
 
 def test_dsn_assembled_from_parts_when_url_absent() -> None:
-    settings = Settings(postgres_user="cwd", postgres_host="db", postgres_db="docs")
+    settings = Settings(
+        database_url=None, postgres_user="cwd", postgres_host="db", postgres_db="docs"
+    )
     assert settings.sqlalchemy_dsn.startswith("postgresql+asyncpg://cwd:")
     assert settings.sqlalchemy_dsn.endswith("@db:5432/docs")
 
