@@ -1,6 +1,10 @@
 // Mirrors the backend response models (app/api/schemas.py). Kept in sync by hand.
 
-export type DocumentStatus = "processing" | "ready" | "failed";
+export enum DocumentStatus {
+  Processing = "processing",
+  Ready = "ready",
+  Failed = "failed",
+}
 
 export interface DocumentResponse {
   id: string;

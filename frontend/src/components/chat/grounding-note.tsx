@@ -1,10 +1,10 @@
 import { CheckCircle2, Info, ShieldQuestion } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
-import type { ChatMessage } from "@/types/chat";
+import { MessageStatus, type ChatMessage } from "@/types/chat";
 
 export function GroundingNote({ message }: { message: ChatMessage }) {
-  if (message.status !== "done") return null;
+  if (message.status !== MessageStatus.Done) return null;
   const invalid = message.invalidCitations ?? [];
   const count = message.validCitations?.length ?? message.sources.length;
   return (

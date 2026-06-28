@@ -4,19 +4,24 @@ import { useEffect, useState } from "react";
 
 import { getHealth } from "@/lib/api";
 import { cn } from "@/lib/utils";
+import { ServiceStatus } from "@/types/health";
 
-type Status = "ok" | "degraded" | "down";
+enum Status {
+  Ok = "ok",
+  Degraded = "degraded",
+  Down = "down",
+}
 
 const LABEL: Record<Status, string> = {
-  ok: "All systems healthy",
-  degraded: "Degraded",
-  down: "API unreachable",
+  [Status.Ok]: "All systems healthy",
+  [Status.Degraded]: "Degraded",
+  [Status.Down]: "API unreachable",
 };
 
 const DOT: Record<Status, string> = {
-  ok: "bg-success",
-  degraded: "bg-danger",
-  down: "bg-danger",
+  [Status.Ok]: "bg-success",
+  [Status.Degraded]: "bg-danger",
+  [Status.Down]: "bg-danger",
 };
 
 export function AppHeader() {
@@ -25,9 +30,11 @@ export function AppHeader() {
   useEffect(() => {
     const controller = new AbortController();
     getHealth(controller.signal)
-      .then((health) => setStatus(health.status === "healthy" ? "ok" : "degraded"))
+      .then((health) =>
+        setStatus(health.status === ServiceStatus.Healthy ? Status.Ok : Status.Degraded),
+      )
       .catch(() => {
-        if (!controller.signal.aborted) setStatus("down");
+        if (!controller.signal.aborted) setStatus(Status.Down);
       });
     return () => controller.abort();
   }, []);

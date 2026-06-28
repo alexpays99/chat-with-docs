@@ -1,12 +1,12 @@
 import { FileText, Loader2, Trash2 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
-import type { DocumentResponse, DocumentStatus } from "@/types/api";
+import { DocumentStatus, type DocumentResponse } from "@/types/api";
 
 const STATUS_VARIANT: Record<DocumentStatus, "success" | "muted" | "danger"> = {
-  ready: "success",
-  processing: "muted",
-  failed: "danger",
+  [DocumentStatus.Ready]: "success",
+  [DocumentStatus.Processing]: "muted",
+  [DocumentStatus.Failed]: "danger",
 };
 
 interface DocumentListItemProps {

@@ -1,6 +1,11 @@
 import { AlertTriangle, CheckCircle2, Clock, Loader2 } from "lucide-react";
 
-export type UploadStatus = "queued" | "uploading" | "done" | "error";
+export enum UploadStatus {
+  Queued = "queued",
+  Uploading = "uploading",
+  Done = "done",
+  Error = "error",
+}
 
 export interface UploadItem {
   name: string;
@@ -11,26 +16,26 @@ export interface UploadItem {
 
 function StatusIcon({ status }: { status: UploadStatus }) {
   switch (status) {
-    case "queued":
+    case UploadStatus.Queued:
       return <Clock className="size-3.5 text-muted-foreground" />;
-    case "uploading":
+    case UploadStatus.Uploading:
       return <Loader2 className="size-3.5 animate-spin text-primary" />;
-    case "done":
+    case UploadStatus.Done:
       return <CheckCircle2 className="size-3.5 text-success" />;
-    case "error":
+    case UploadStatus.Error:
       return <AlertTriangle className="size-3.5 text-danger" />;
   }
 }
 
 function statusText(item: UploadItem): string {
   switch (item.status) {
-    case "queued":
+    case UploadStatus.Queued:
       return "Queued";
-    case "uploading":
+    case UploadStatus.Uploading:
       return `${item.percent}%`;
-    case "done":
+    case UploadStatus.Done:
       return "Done";
-    case "error":
+    case UploadStatus.Error:
       return "Failed";
   }
 }
@@ -49,7 +54,7 @@ export function UploadQueue({ items }: { items: UploadItem[] }) {
             <span className="flex-1 truncate">{item.name}</span>
             <span className="text-muted-foreground">{statusText(item)}</span>
           </div>
-          {item.status === "uploading" && (
+          {item.status === UploadStatus.Uploading && (
             <div className="mt-1 h-1 w-full overflow-hidden rounded-full bg-muted">
               <div
                 className="h-full bg-primary transition-[width]"
@@ -57,7 +62,7 @@ export function UploadQueue({ items }: { items: UploadItem[] }) {
               />
             </div>
           )}
-          {item.status === "error" && item.error && (
+          {item.status === UploadStatus.Error && item.error && (
             <p className="mt-1 text-xs text-danger">{item.error}</p>
           )}
         </li>

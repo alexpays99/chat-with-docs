@@ -7,7 +7,7 @@ import { CitedText } from "@/components/chat/cited-text";
 import { GroundingNote } from "@/components/chat/grounding-note";
 import { SourceList } from "@/components/chat/source-list";
 import type { Source } from "@/types/api";
-import type { ChatMessage } from "@/types/chat";
+import { MessageStatus, type ChatMessage } from "@/types/chat";
 
 function sourceLabel(source: Source): string {
   const { filename, page, section } = source.source;
@@ -26,7 +26,7 @@ export function AssistantMessage({ message }: { message: ChatMessage }) {
   // Once answered, show only cited sources so the count, cards, and [n] markers agree.
   const cited = new Set(message.validCitations ?? []);
   const sources =
-    message.status === "done" && message.validCitations !== undefined
+    message.status === MessageStatus.Done && message.validCitations !== undefined
       ? message.sources.filter((s) => cited.has(s.citation))
       : message.sources;
 
@@ -44,7 +44,7 @@ export function AssistantMessage({ message }: { message: ChatMessage }) {
     refs.current.get(citation)?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
-  const streamingPlaceholder = message.status === "streaming" && message.content === "";
+  const streamingPlaceholder = message.status === MessageStatus.Streaming && message.content === "";
 
   return (
     <div className="flex justify-start">
@@ -57,7 +57,7 @@ export function AssistantMessage({ message }: { message: ChatMessage }) {
           <CitedText content={message.content} onCite={reveal} labelFor={(n) => labels.get(n)} />
         )}
 
-        {message.status === "error" && (
+        {message.status === MessageStatus.Error && (
           <p className="mt-2 flex items-start gap-1.5 text-sm text-danger">
             <AlertTriangle className="mt-0.5 size-4 shrink-0" />
             {message.error}

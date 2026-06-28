@@ -1,6 +1,10 @@
 import type { Source } from "@/types/api";
 
-export type MessageStatus = "streaming" | "done" | "error";
+export enum MessageStatus {
+  Streaming = "streaming",
+  Done = "done",
+  Error = "error",
+}
 
 export interface ChatMessage {
   id: string;

@@ -6,21 +6,25 @@ import { listDocuments } from "@/lib/api";
 import { ApiError } from "@/lib/errors";
 import type { DocumentResponse } from "@/types/api";
 
-type LoadState = "loading" | "error" | "ready";
+export enum LoadState {
+  Loading = "loading",
+  Error = "error",
+  Ready = "ready",
+}
 
 export function useDocuments() {
   const [documents, setDocuments] = useState<DocumentResponse[]>([]);
-  const [state, setState] = useState<LoadState>("loading");
+  const [state, setState] = useState<LoadState>(LoadState.Loading);
   const [error, setError] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
     try {
       setDocuments(await listDocuments());
-      setState("ready");
+      setState(LoadState.Ready);
       setError(null);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Something went wrong.");
-      setState("error");
+      setState(LoadState.Error);
     }
   }, []);
 

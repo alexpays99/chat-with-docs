@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 import { streamChat } from "@/lib/api";
-import type { ChatMessage } from "@/types/chat";
+import { MessageStatus, type ChatMessage } from "@/types/chat";
 
 const STORAGE_KEY = "chat-with-docs:messages";
 
@@ -14,7 +14,9 @@ function loadStored(): ChatMessage[] {
     if (!raw) return [];
     const stored = JSON.parse(raw) as ChatMessage[];
     // A reload kills any in-flight stream; settle interrupted messages.
-    return stored.map((m) => (m.status === "streaming" ? { ...m, status: "done" } : m));
+    return stored.map((m) =>
+      m.status === MessageStatus.Streaming ? { ...m, status: MessageStatus.Done } : m,
+    );
   } catch {
     return [];
   }
@@ -48,8 +50,20 @@ export function useChat() {
       const assistantId = crypto.randomUUID();
       setMessages((prev) => [
         ...prev,
-        { id: crypto.randomUUID(), role: "user", content: query, sources: [], status: "done" },
-        { id: assistantId, role: "assistant", content: "", sources: [], status: "streaming" },
+        {
+          id: crypto.randomUUID(),
+          role: "user",
+          content: query,
+          sources: [],
+          status: MessageStatus.Done,
+        },
+        {
+          id: assistantId,
+          role: "assistant",
+          content: "",
+          sources: [],
+          status: MessageStatus.Streaming,
+        },
       ]);
       setIsStreaming(true);
 
@@ -61,12 +75,12 @@ export function useChat() {
           ),
         onDone: (grounded, valid, invalid) =>
           patch(assistantId, {
-            status: "done",
+            status: MessageStatus.Done,
             grounded,
             validCitations: valid,
             invalidCitations: invalid,
           }),
-        onError: (message) => patch(assistantId, { status: "error", error: message }),
+        onError: (message) => patch(assistantId, { status: MessageStatus.Error, error: message }),
       });
 
       setIsStreaming(false);

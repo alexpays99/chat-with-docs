@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { UploadCloud } from "lucide-react";
 
-import { UploadQueue, type UploadItem } from "@/components/upload/upload-queue";
+import { UploadQueue, UploadStatus, type UploadItem } from "@/components/upload/upload-queue";
 import { uploadDocument } from "@/lib/api";
 import { ApiError } from "@/lib/errors";
 import { cn } from "@/lib/utils";
@@ -15,7 +15,9 @@ export function UploadDropzone({ onUploaded }: { onUploaded: () => void }) {
   const [dragging, setDragging] = useState(false);
   const [queue, setQueue] = useState<UploadItem[]>([]);
 
-  const busy = queue.some((item) => item.status === "queued" || item.status === "uploading");
+  const busy = queue.some(
+    (item) => item.status === UploadStatus.Queued || item.status === UploadStatus.Uploading,
+  );
 
   function update(index: number, change: Partial<UploadItem>) {
     setQueue((prev) => prev.map((item, i) => (i === index ? { ...item, ...change } : item)));
@@ -24,18 +26,18 @@ export function UploadDropzone({ onUploaded }: { onUploaded: () => void }) {
   async function handleFiles(files: FileList | null) {
     if (!files || files.length === 0) return;
     const list = Array.from(files);
-    setQueue(list.map((file) => ({ name: file.name, status: "queued", percent: 0 })));
+    setQueue(list.map((file) => ({ name: file.name, status: UploadStatus.Queued, percent: 0 })));
 
     // Sequential so progress is per-file and the document list refreshes as each lands.
     for (const [index, file] of list.entries()) {
-      update(index, { status: "uploading", percent: 0 });
+      update(index, { status: UploadStatus.Uploading, percent: 0 });
       try {
         await uploadDocument(file, (percent) => update(index, { percent }));
-        update(index, { status: "done", percent: 100 });
+        update(index, { status: UploadStatus.Done, percent: 100 });
         onUploaded();
       } catch (err) {
         update(index, {
-          status: "error",
+          status: UploadStatus.Error,
           error: err instanceof ApiError ? err.message : "Upload failed.",
         });
       }
